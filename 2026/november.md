@@ -1428,3 +1428,156 @@ This session strengthened my understanding of the relationship between mathemati
 **Current milestone:** Notebook 02 — Exercises 1–3 completed.
 
 **Next milestone:** Exercise 4 — Understanding Stride and Padding.
+
+# Learning Log — November 30, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `02_convolutions_and_feature_maps.ipynb`  
+**Phase:** 1 — Computer Vision Foundations  
+**Status:** In Progress
+
+## Today's Progress
+
+Continued working on Project 02 of my 12-month data science and machine-learning portfolio development plan.
+
+Completed Exercises 4A, 4B, and 4C of Notebook 02, focusing on understanding convolution stride, implementing configurable stride in NumPy, and introducing padding.
+
+This session extended the reusable convolution function developed in previous exercises by exploring how kernel movement and image boundaries influence the dimensions of resulting feature maps.
+
+### 1. Exercise 4A — Understanding Stride
+
+Explored how stride determines the distance a convolution kernel moves between successive positions across an image.
+
+- Reviewed how a stride of 1 moves the kernel one pixel at a time.
+- Examined how larger strides cause the kernel to skip positions.
+- Investigated how increasing stride generally reduces feature map dimensions.
+- Compared stride values of 1, 2, and 3 using a 5 × 5 image and a 3 × 3 kernel.
+- Studied how the number of valid kernel positions determines the output dimensions.
+
+Reviewed the convolution output dimension formulas for no padding and dilation of 1:
+
+\[
+H_{out}=\left\lfloor\frac{H_{in}-K_H}{S}\right\rfloor+1
+\]
+
+\[
+W_{out}=\left\lfloor\frac{W_{in}-K_W}{S}\right\rfloor+1
+\]
+
+These formulas demonstrate the relationship between image dimensions, kernel size, and stride.
+
+### 2. Exercise 4B — Implementing Stride with NumPy
+
+Modified the previous convolution implementation to support a configurable stride parameter.
+
+- Created the `convolve2d_stride()` function.
+- Introduced a `stride` parameter with a default value of 1.
+- Updated the output dimension calculations to account for stride.
+- Modified the nested loops to calculate kernel positions using `i * stride` and `j * stride`.
+- Used NumPy slicing to extract image regions at the appropriate positions.
+- Applied elementwise multiplication and summation to generate feature maps.
+- Tested stride values of 1, 2, and 3.
+- Compared the output shapes and numerical results.
+- Visualized how the resulting feature map dimensions changed.
+
+This exercise demonstrated how stride can be incorporated into a reusable convolution implementation without changing the fundamental mathematical operation.
+
+### 3. Exercise 4C — Understanding Padding
+
+Introduced padding as a technique for controlling how convolution operations process image boundaries.
+
+- Examined how padding adds extra pixels around an input image.
+- Studied zero padding, where additional pixels have an intensity value of zero.
+- Investigated how padding affects the dimensions of an image before convolution.
+- Explored how padding allows kernels to operate over regions near the original image boundaries.
+- Reviewed how padding can preserve spatial dimensions when used with suitable kernel sizes and stride values.
+- Examined the relationship between padding, stride, kernel dimensions, and output feature map size.
+
+Introduced the generalized output dimension formula for symmetric padding and dilation of 1:
+
+\[
+H_{out}=\left\lfloor\frac{H_{in}+2P-K_H}{S}\right\rfloor+1
+\]
+
+\[
+W_{out}=\left\lfloor\frac{W_{in}+2P-K_W}{S}\right\rfloor+1
+\]
+
+Where:
+
+- \(P\) represents padding on each side.
+- \(S\) represents stride.
+- \(K_H\) and \(K_W\) represent kernel dimensions.
+
+For example, a 64 × 64 image processed with a 3 × 3 kernel, stride 1, and padding 1 produces a 64 × 64 feature map.
+
+## Skills Practiced
+
+- Understanding convolution stride
+- Calculating feature map output dimensions
+- Implementing configurable stride in Python
+- NumPy multidimensional array slicing
+- Dynamic kernel positioning
+- Modifying reusable numerical functions
+- Visualizing convolution results
+- Understanding zero padding
+- Analyzing image boundary behavior
+- Applying mathematical formulas to convolution operations
+
+## Key Takeaways
+
+Stride determines how many pixels a convolution kernel moves between successive positions.
+
+Increasing stride generally reduces the spatial dimensions of the resulting feature map because fewer positions are evaluated.
+
+Implementing stride requires adjusting both the output dimension calculations and the starting positions used to extract image regions.
+
+Padding extends an image's boundaries by adding additional pixels before convolution.
+
+Zero padding is a common technique that allows convolution kernels to process locations near image boundaries and can help preserve spatial dimensions.
+
+The output dimensions of a convolution depend on the interaction between input size, kernel size, stride, and padding.
+
+Understanding these parameters is essential for designing convolutional neural networks and controlling how image dimensions change between layers.
+
+## Connection to Previous Work
+
+Earlier exercises in Notebook 02 established the mathematics of convolution, reusable convolution functions, image filtering, and edge detection.
+
+Today's work extended these concepts by introducing greater control over kernel movement and image boundaries.
+
+The implementation of configurable stride reinforced reusable function development and NumPy array manipulation.
+
+This knowledge also connects to Project 01, where understanding tensor dimensions and data transformations was essential for constructing and training neural networks.
+
+## Relevance to Satellite Image Classification
+
+Stride and padding will play important roles when designing convolutional neural networks for the EuroSAT dataset.
+
+EuroSAT RGB images have dimensions of 64 × 64 pixels.
+
+Stride can be used to reduce spatial resolution as images pass through successive convolutional layers, while padding can help preserve important spatial information near image boundaries.
+
+These techniques provide control over the dimensions and computational requirements of feature maps throughout a CNN.
+
+## Next Steps
+
+1. Begin Exercise 4D: Implementing Zero Padding with NumPy.
+2. Use `np.pad()` to expand image boundaries.
+3. Apply convolution operations to padded images.
+4. Compare feature maps generated with and without padding.
+5. Complete Exercise 4E by combining configurable stride and padding in one function.
+6. Verify the custom convolution implementation against PyTorch in Exercise 4F.
+7. Prepare to begin Exercise 5: Trainable Convolutional Layers with `torch.nn.Conv2d`.
+
+## Session Summary
+
+Completed Exercises 4A, 4B, and 4C of Notebook 02, developing an understanding of convolution stride and padding.
+
+Extended the custom NumPy convolution implementation to support configurable stride and explored how padding influences image dimensions and boundary processing.
+
+These concepts provide an important foundation for controlling feature map dimensions when constructing convolutional neural networks.
+
+**Current milestone:** Notebook 02 — Exercises 4A, 4B, and 4C completed.
+
+**Next milestone:** Exercise 4D — Implementing Zero Padding with NumPy.
