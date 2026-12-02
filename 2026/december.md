@@ -1,0 +1,156 @@
+# Learning Log — December 2, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `02_convolutions_and_feature_maps.ipynb`  
+**Phase:** 1 — Computer Vision Foundations  
+**Status:** In Progress
+
+## Today's Progress
+
+Continued working on Project 02 of my 12-month data science and machine-learning portfolio development plan.
+
+Completed the remaining sections of Exercise 4 and progressed through Exercise 5 of Notebook 02, focusing on implementing convolution with configurable stride and padding, verifying numerical results against PyTorch, and introducing trainable convolutional layers.
+
+This session represented an important transition from manually implementing convolution operations with NumPy to understanding how convolutional neural networks perform these operations using PyTorch.
+
+### 1. Exercise 4D — Implementing Padding with NumPy
+
+Explored how zero padding can be implemented programmatically to control image boundaries during convolution.
+
+- Used `np.pad()` to add zeros around a two-dimensional image.
+- Compared the dimensions of original and padded images.
+- Applied convolution operations to padded image arrays.
+- Examined how padding affects the spatial dimensions of output feature maps.
+- Investigated how padded values influence convolution results near image boundaries.
+- Compared convolution outputs generated with and without padding.
+
+This exercise reinforced the relationship between padding, kernel dimensions, and the spatial information retained during convolution.
+
+### 2. Exercise 4E — Combining Stride and Padding
+
+Extended the custom NumPy convolution implementation to support configurable stride and padding parameters.
+
+- Updated the `convolve2d()` function to accept `stride` and `padding` arguments.
+- Implemented dynamic output dimension calculations using both parameters.
+- Added input validation for stride, padding, and image dimensions.
+- Used `np.pad()` to prepare images before applying convolution.
+- Modified kernel positioning to account for stride.
+- Tested multiple combinations of stride and padding.
+- Compared how different configurations affected feature map dimensions.
+
+Reviewed the generalized output dimension formula for dilation 1:
+
+\[
+H_{out}=\left\lfloor\frac{H_{in}+2P-K_H}{S}\right\rfloor+1
+\]
+
+\[
+W_{out}=\left\lfloor\frac{W_{in}+2P-K_W}{S}\right\rfloor+1
+\]
+
+This exercise demonstrated how convolution operations can be made more flexible and reusable by parameterizing the behavior of the kernel.
+
+### 3. Exercise 4F — Verification Against PyTorch
+
+Compared the custom NumPy convolution implementation with PyTorch's optimized convolution operation.
+
+- Converted NumPy image arrays into PyTorch tensors.
+- Added batch and channel dimensions using `unsqueeze()`.
+- Used `torch.nn.functional.conv2d()` to perform convolution.
+- Specified matching stride and padding parameters.
+- Converted PyTorch results back into NumPy arrays for comparison.
+- Used `np.allclose()` to verify numerical agreement between implementations.
+- Reinforced the relationship between manually implemented cross-correlation and PyTorch convolution operations.
+
+This exercise helped establish confidence in the mathematical correctness of the custom implementation.
+
+### 4. Exercise 5 — Introduction to PyTorch Convolutional Layers
+
+Progressed into working with PyTorch's `torch.nn.Conv2d`, transitioning from manually specified convolution kernels to convolutional layers that can learn their weights during neural-network training.
+
+Explored the following concepts:
+
+- The purpose of `nn.Conv2d` in convolutional neural networks.
+- How convolutional layers process image tensors.
+- The relationship between input channels, output channels, and filters.
+- How kernel size, stride, and padding influence layer behavior.
+- The distinction between fixed convolution kernels and trainable convolutional weights.
+- How convolutional layers produce feature maps that can be processed by subsequent neural-network layers.
+
+This section introduced the foundation for constructing convolutional neural networks capable of learning visual features directly from satellite imagery.
+
+## Skills Practiced
+
+- Zero padding using NumPy
+- Configurable convolution functions
+- Dynamic feature map dimension calculations
+- Combining stride and padding
+- Python function parameter validation
+- NumPy-to-PyTorch tensor conversion
+- Using `torch.nn.functional.conv2d()`
+- Numerical implementation verification
+- Comparing NumPy and PyTorch results
+- Understanding trainable convolutional layers
+- Working with convolutional layer parameters
+
+## Key Takeaways
+
+Stride and padding provide control over the spatial dimensions of convolution outputs.
+
+Stride determines how far a kernel moves between positions, while padding adds pixels around image boundaries before convolution.
+
+A reusable convolution function can incorporate both parameters while dynamically calculating output dimensions.
+
+Comparing a custom implementation against an established framework such as PyTorch provides a useful method for validating numerical algorithms.
+
+PyTorch's `nn.Conv2d` builds upon these convolution operations by introducing trainable weights that can be updated through backpropagation.
+
+This represents an important distinction between traditional image filtering and deep learning: rather than relying exclusively on manually designed filters, convolutional neural networks learn filters that help solve a particular prediction task.
+
+## Connection to Previous Work
+
+Earlier sections of Notebook 02 introduced convolution mathematics, kernel movement, edge detection, image smoothing, and reusable NumPy implementations.
+
+Today's work completed the transition from basic convolution calculations to more flexible implementations incorporating stride and padding.
+
+The introduction of `nn.Conv2d` also connected directly to Project 01, where I explored neural-network training, optimization, autograd, and backpropagation.
+
+The same optimization principles used to train fully connected neural networks can also be used to learn convolutional filter weights.
+
+## Relevance to Satellite Image Classification
+
+Understanding trainable convolutional layers is essential for developing a CNN capable of classifying EuroSAT satellite imagery.
+
+Convolutional layers can learn filters that respond to spatial characteristics such as:
+
+- Roads and transportation networks.
+- Agricultural field boundaries.
+- Forest textures.
+- Waterways and coastlines.
+- Residential and industrial structures.
+
+As multiple convolutional layers are combined, networks can learn increasingly complex representations that support image classification.
+
+Stride and padding will also help control feature map dimensions and computational requirements throughout the network.
+
+## Next Steps
+
+1. Begin Exercise 6: Visualizing Feature Maps.
+2. Examine the outputs generated by convolutional layers.
+3. Investigate how different filters respond to image patterns.
+4. Visualize feature maps using Matplotlib.
+5. Continue exploring how CNNs extract spatial information.
+6. Progress toward Exercise 7: Multiple Channels and Filters.
+7. Prepare for GPU-accelerated convolution experiments.
+
+## Session Summary
+
+Completed Exercises 4D, 4E, 4F, and 5 of Notebook 02, progressing from configurable NumPy convolution operations to PyTorch convolutional layers.
+
+Strengthened my understanding of stride, padding, feature map dimensions, and numerical verification while beginning to explore trainable convolutional filters.
+
+This session marked an important advancement toward implementing convolutional neural networks for satellite image classification.
+
+**Current milestone:** Notebook 02 — Exercises 1–5 completed.
+
+**Next milestone:** Exercise 6 — Visualizing Feature Maps.
