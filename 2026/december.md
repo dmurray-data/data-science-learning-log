@@ -299,3 +299,123 @@ These exercises establish the foundation for visualizing how different convoluti
 **Current milestone:** Notebook 02 — Exercises 6A and 6B completed.
 
 **Next milestone:** Exercise 6C — Applying Convolutional Filters with PyTorch.
+
+# Learning Log — December 5, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `02_convolutions_and_feature_maps.ipynb`  
+**Phase:** 1 — Computer Vision Foundations  
+**Status:** In Progress
+
+## Today's Progress
+
+Continued working on Project 02 of my 12-month data science and machine-learning portfolio development plan.
+
+Completed Exercise 6C of Notebook 02, focusing on defining convolutional filters using PyTorch and preparing image and kernel tensors for convolution operations.
+
+This session built upon Exercises 6A and 6B, where I explored the relationship between convolutional filters and feature maps and created a synthetic grayscale image containing horizontal and vertical geometric structures.
+
+### 1. Defining Convolutional Filters
+
+Created three convolutional kernels using PyTorch tensors, each designed to emphasize different characteristics of an image.
+
+- Defined a 3 × 3 vertical-edge detection kernel.
+- Defined a 3 × 3 horizontal-edge detection kernel.
+- Created a 3 × 3 averaging kernel for image smoothing.
+- Used `torch.tensor()` to define manually specified filter weights.
+- Used `torch.ones()` to construct the averaging kernel.
+- Examined how different numerical weight arrangements determine the behavior of convolutional filters.
+
+The vertical-edge kernel responds to horizontal changes in pixel intensity, while the horizontal-edge kernel responds to vertical changes.
+
+The averaging kernel computes the mean intensity within a local neighborhood, producing a smoothing effect.
+
+### 2. Preparing Image Data for PyTorch Convolution
+
+Converted the synthetic grayscale image created in Exercise 6B into a PyTorch tensor suitable for convolution.
+
+- Used `torch.from_numpy()` to convert the NumPy image into a tensor.
+- Applied `unsqueeze()` to introduce batch and channel dimensions.
+- Reviewed the `(N, C, H, W)` tensor convention.
+- Verified that the resulting image tensor had shape `(1, 1, 64, 64)`.
+
+This reinforced the importance of correctly organizing image dimensions before supplying data to convolutional operations.
+
+### 3. Preparing Convolution Kernel Tensors
+
+Explored the tensor dimensions required by PyTorch's `torch.nn.functional.conv2d()` operation.
+
+- Reviewed the convolution weight tensor format `(C_out, C_in, K_H, K_W)`.
+- Used `unsqueeze()` to add output-channel and input-channel dimensions to the manually created kernels.
+- Converted the original 3 × 3 kernel matrices into four-dimensional weight tensors.
+- Verified that each kernel had shape `(1, 1, 3, 3)`.
+- Reinforced the relationship between convolutional filters, input channels, and output feature maps.
+
+This exercise demonstrated how PyTorch organizes convolutional filter weights and why their dimensions must match the input data.
+
+## Skills Practiced
+
+- Defining convolutional kernels using PyTorch
+- Working with `torch.tensor()` and `torch.ones()`
+- Designing vertical- and horizontal-edge detection filters
+- Constructing averaging filters
+- Converting NumPy arrays into PyTorch tensors
+- Manipulating tensor dimensions using `unsqueeze()`
+- Understanding four-dimensional image tensors
+- Understanding convolution weight tensor dimensions
+- Preparing image and kernel data for `F.conv2d()`
+
+## Key Takeaways
+
+Convolutional filters are numerical matrices whose weights determine how they respond to local image patterns.
+
+Different arrangements of positive, negative, and zero weights allow filters to emphasize different spatial characteristics.
+
+PyTorch convolution operations require image tensors in the format `(N, C, H, W)`.
+
+Convolution weight tensors use the format `(C_out, C_in, K_H, K_W)` for ordinary, ungrouped convolutions.
+
+For a single grayscale image and a single 3 × 3 filter, the image tensor has shape `(1, 1, 64, 64)`, while the weight tensor has shape `(1, 1, 3, 3)`.
+
+Understanding these dimensional requirements is essential for constructing and debugging convolutional neural networks.
+
+## Connection to Previous Work
+
+Notebook 01 introduced image representation, RGB channels, PyTorch tensors, and tensor dimension manipulation.
+
+Earlier exercises in Notebook 02 explored convolution mathematics, manual implementations, stride, padding, and feature map generation.
+
+Today's work combined these concepts by preparing image tensors and convolutional filters for use with PyTorch's optimized convolution operations.
+
+This also reinforced tensor manipulation skills developed during Project 01, where PyTorch was used to construct and train neural networks for tabular prediction.
+
+## Relevance to Satellite Image Classification
+
+The ability to create and configure convolutional filters is foundational to developing CNNs for EuroSAT satellite imagery.
+
+Satellite images contain visual features such as field boundaries, roads, waterways, building structures, and vegetation patterns.
+
+Convolutional filters can emphasize different spatial characteristics within these images.
+
+Although the filters created during this exercise were manually specified, future CNN architectures will learn filter weights automatically through backpropagation and gradient-based optimization.
+
+Understanding the structure of convolutional weight tensors will also be important when moving from grayscale images to RGB satellite imagery containing three input channels.
+
+## Next Steps
+
+1. Begin Exercise 6D: Generating and Visualizing Feature Maps.
+2. Apply the prepared filters using `torch.nn.functional.conv2d()`.
+3. Compare vertical-edge, horizontal-edge, and blurred feature maps.
+4. Examine how positive and negative filter responses appear in visualizations.
+5. Investigate ReLU activation in Exercise 6E.
+6. Continue toward combining multiple filters within a single convolutional layer.
+
+## Session Summary
+
+Completed Exercise 6C of Notebook 02, defining three convolutional kernels and preparing image and weight tensors for PyTorch convolution operations.
+
+Strengthened my understanding of convolutional filter construction, tensor dimensionality, and the relationship between input channels, output channels, and kernel dimensions.
+
+**Current milestone:** Notebook 02 — Exercises 6A, 6B, and 6C completed.
+
+**Next milestone:** Exercise 6D — Generating and Visualizing Feature Maps.
