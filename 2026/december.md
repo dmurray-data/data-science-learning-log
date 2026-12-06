@@ -419,3 +419,134 @@ Strengthened my understanding of convolutional filter construction, tensor dimen
 **Current milestone:** Notebook 02 — Exercises 6A, 6B, and 6C completed.
 
 **Next milestone:** Exercise 6D — Generating and Visualizing Feature Maps.
+
+# Learning Log — December 6, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `02_convolutions_and_feature_maps.ipynb`  
+**Phase:** 1 — Computer Vision Foundations  
+**Status:** In Progress
+
+## Today's Progress
+
+Continued working on Project 02 of my 12-month data science and machine-learning portfolio development plan.
+
+Completed Exercise 6D of Notebook 02, focusing on generating convolutional feature maps using PyTorch and visualizing how different filters respond to spatial patterns in an image.
+
+This session built upon Exercise 6C, where I defined vertical-edge, horizontal-edge, and averaging kernels and prepared the corresponding image and weight tensors.
+
+### 1. Generating Feature Maps with PyTorch
+
+Applied the previously defined convolutional kernels to a synthetic grayscale image containing intersecting horizontal and vertical bars.
+
+- Used `torch.nn.functional.conv2d()` to perform convolution operations.
+- Applied the vertical-edge detection kernel.
+- Applied the horizontal-edge detection kernel.
+- Applied the averaging kernel to produce a smoothed image.
+- Used `padding=1` to preserve the spatial dimensions of the input.
+- Used `torch.no_grad()` to disable gradient tracking during the experiments.
+- Inspected the resulting feature map dimensions.
+
+Confirmed the expected tensor structure:
+
+- Input image: `(1, 1, 64, 64)`
+- Vertical-edge output: `(1, 1, 64, 64)`
+- Horizontal-edge output: `(1, 1, 64, 64)`
+- Blur output: `(1, 1, 64, 64)`
+
+This demonstrated how different kernels can transform the same input image while preserving its spatial dimensions.
+
+### 2. Visualizing Convolutional Feature Maps
+
+Used Matplotlib to compare the original image with its filtered representations.
+
+- Created side-by-side visualizations using `plt.subplots()`.
+- Converted feature map tensors into two-dimensional arrays using `.squeeze().numpy()`.
+- Displayed the original image alongside the vertical-edge, horizontal-edge, and blurred outputs.
+- Examined how different filters emphasize different spatial characteristics.
+- Compared the visual appearance of edge-detection and smoothing operations.
+
+The exercise helped connect numerical convolution operations with their visual results.
+
+### 3. Investigating Positive and Negative Filter Responses
+
+Explored how edge-detection kernels generate both positive and negative values depending on the direction of intensity changes.
+
+- Examined the signed outputs of convolutional edge-detection filters.
+- Used `np.abs()` to determine the maximum absolute response magnitude.
+- Applied Matplotlib's `coolwarm` color map to distinguish positive and negative responses.
+- Set symmetric visualization limits using `vmin` and `vmax`.
+- Added color bars to interpret the numerical magnitude and sign of filter responses.
+
+This demonstrated why visualization settings are important when interpreting feature maps.
+
+A grayscale display can show the relative strength of responses, but a diverging color map makes it easier to distinguish between positive and negative values.
+
+## Skills Practiced
+
+- PyTorch functional convolution using `F.conv2d()`
+- Applying manually specified convolution kernels
+- Using `torch.no_grad()`
+- Understanding convolution output dimensions
+- Feature map visualization with Matplotlib
+- Extracting arrays from PyTorch tensors
+- Creating comparative subplot visualizations
+- Interpreting positive and negative convolution responses
+- Using diverging color maps
+- Configuring color scales and color bars
+
+## Key Takeaways
+
+Convolutional feature maps represent how different spatial regions of an image respond to a particular filter.
+
+Vertical-edge detection kernels emphasize horizontal changes in pixel intensity, while horizontal-edge detection kernels emphasize vertical changes.
+
+Averaging kernels smooth local variations by combining neighboring pixel values.
+
+Convolutional feature maps can contain both positive and negative values, particularly when using edge-detection filters.
+
+The sign of an edge response can provide information about the direction of an intensity transition.
+
+Using symmetric color scales and diverging color maps provides a clearer visualization of signed convolution outputs.
+
+Padding can preserve spatial dimensions when applying appropriately sized kernels with a stride of 1.
+
+## Connection to Previous Work
+
+Earlier exercises in Notebook 02 introduced convolution mathematics, manual NumPy implementations, image filtering, stride, padding, and PyTorch convolutional layers.
+
+Exercise 6C established how to create filter weights and prepare image tensors for convolution.
+
+Today's exercise combined those concepts by generating and visualizing feature maps using PyTorch.
+
+This also reinforced image visualization techniques introduced in Notebook 01 and tensor manipulation skills developed during Project 01.
+
+## Relevance to Satellite Image Classification
+
+Feature map visualization will be useful when interpreting convolutional neural networks trained on EuroSAT satellite imagery.
+
+Satellite images contain a variety of spatial characteristics, including roads, agricultural boundaries, waterways, vegetation textures, and building structures.
+
+Convolutional filters can respond to these patterns, allowing CNNs to construct representations useful for distinguishing different land-use categories.
+
+Understanding how to inspect and visualize feature maps will also support later work involving model interpretation and explainability.
+
+## Next Steps
+
+1. Begin Exercise 6E: Understanding ReLU Activation.
+2. Investigate how ReLU transforms positive and negative convolution outputs.
+3. Apply `torch.nn.functional.relu()` to an existing feature map.
+4. Compare feature maps before and after activation.
+5. Explore why nonlinear activation functions are important in neural networks.
+6. Continue to Exercise 6F: Combining Multiple Filters in a Single Convolutional Layer.
+7. Prepare for the final feature map experiment in Exercise 6G.
+
+## Session Summary
+
+Completed Exercise 6D of Notebook 02, generating convolutional feature maps with PyTorch and visualizing the effects of edge-detection and smoothing filters.
+
+Developed practical experience interpreting positive and negative filter responses and using visualization techniques to understand spatial information extracted from images.
+
+**Current milestone:** Notebook 02 — Exercises 6A through 6D completed.
+
+**Next milestone:** Exercise 6E — Understanding ReLU Activation.
