@@ -900,3 +900,174 @@ This session represented an important progression from applying individual convo
 **Current milestone:** Notebook 02 — Exercises 6A through 6F completed.
 
 **Next milestone:** Exercise 6G — Applying the Same Filters to a Different Synthetic Image.
+
+# Learning Log — December 9, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `02_convolutions_and_feature_maps.ipynb`  
+**Phase:** 1 — Computer Vision Foundations  
+**Status:** In Progress — Exercise 6 Completed
+
+## Today's Progress
+
+Continued working on Project 02 of my 12-month data science and machine-learning portfolio development plan.
+
+Completed Exercise 6G of Notebook 02, focusing on investigating how previously defined convolutional filters respond to a new synthetic image containing diagonal structures.
+
+This session marked the completion of Exercise 6, which covered feature map generation, visualization, ReLU activation, and the use of multiple filters within a single convolutional layer.
+
+### 1. Exercise 6G — Creating a Diagonal Test Image
+
+Created a new synthetic grayscale image containing a diagonal white band to investigate how convolutional filters respond to different spatial patterns.
+
+- Initialized a 64 × 64 NumPy array using `np.zeros()`.
+- Used nested loops to construct a diagonal band of white pixels.
+- Applied conditional indexing to ensure pixel coordinates remained within image boundaries.
+- Used `float32` to represent pixel intensity values.
+- Visualized the resulting image using Matplotlib.
+- Compared the diagonal structure with the horizontal and vertical bars used in previous exercises.
+
+This provided a controlled test image with a different geometric structure while maintaining the same dimensions and pixel intensity range.
+
+### 2. Preparing the Image for Convolution
+
+Converted the diagonal image into a PyTorch tensor suitable for processing by the previously configured convolutional layer.
+
+- Used `torch.from_numpy()` to convert the image into a tensor.
+- Applied `unsqueeze()` to add batch and channel dimensions.
+- Verified the input tensor shape of `(1, 1, 64, 64)`.
+- Reinforced the importance of maintaining consistent input tensor dimensions.
+
+This demonstrated how different images can be supplied to the same convolutional layer without modifying its architecture.
+
+### 3. Applying Existing Filters to a New Image
+
+Applied the convolutional layer developed during Exercise 6F to the diagonal image.
+
+- Reused the existing `nn.Conv2d` layer containing three manually specified filters.
+- Applied the vertical-edge, horizontal-edge, and averaging filters during a single forward pass.
+- Used `torch.no_grad()` to perform inference without tracking gradients.
+- Generated three feature maps from the new input image.
+- Investigated how changing the input affects convolutional responses while keeping the filter weights unchanged.
+
+This experiment demonstrated that convolutional filters respond to local spatial patterns rather than being restricted to a particular image or fixed pixel location.
+
+### 4. Visualizing and Comparing Feature Maps
+
+Used Matplotlib to visualize the original diagonal image alongside the three feature maps.
+
+- Created side-by-side visualizations using `plt.subplots()`.
+- Extracted individual feature maps from the output tensor.
+- Examined the vertical-edge response to the diagonal structure.
+- Examined the horizontal-edge response to the same structure.
+- Compared these results with the smoothed output produced by the averaging filter.
+- Investigated why both horizontal- and vertical-edge filters can respond to diagonal boundaries.
+
+The experiment illustrated that diagonal edges contain intensity changes in both horizontal and vertical directions.
+
+Consequently, filters designed to detect horizontal or vertical changes can both produce responses to diagonal structures.
+
+### 5. Understanding Filter Generalization
+
+Explored how convolutional filters can be reused across different input images.
+
+The same collection of filters was applied to two distinct synthetic images: one containing intersecting horizontal and vertical bars, and another containing a diagonal band.
+
+This reinforced several important concepts:
+
+- Convolutional filters operate on local neighborhoods.
+- Filter responses depend on the spatial characteristics of the input.
+- The same filter can respond to similar patterns appearing at different locations.
+- Different filters can provide complementary information about the same image.
+- Multiple feature maps allow a convolutional layer to represent different aspects of an input simultaneously.
+
+These principles form part of the foundation for understanding how CNNs learn useful visual representations.
+
+## Skills Practiced
+
+- Synthetic image generation using NumPy
+- Nested loops and conditional indexing
+- Creating diagonal geometric structures
+- Converting NumPy images into PyTorch tensors
+- Managing batch and channel dimensions
+- Reusing configured convolutional layers
+- Performing inference using `torch.no_grad()`
+- Extracting and visualizing multiple feature maps
+- Interpreting directional edge responses
+- Comparing convolution outputs across different inputs
+
+## Key Takeaways
+
+Convolutional filters are reusable mathematical operations that respond to spatial patterns within an image.
+
+The same convolutional layer can process different input images without changing its filter weights or architecture.
+
+Vertical- and horizontal-edge detection filters can both respond to diagonal structures because diagonal boundaries contain intensity changes along both spatial axes.
+
+Averaging filters produce smoothed representations by combining neighboring pixel intensities rather than emphasizing directional changes.
+
+Multiple filters within a single convolutional layer can capture complementary characteristics of an image.
+
+Understanding how filter responses vary across inputs is important for interpreting convolutional neural networks and their learned representations.
+
+## Exercise 6 — Overall Accomplishments
+
+With Exercise 6G completed, I have finished all seven sections of Exercise 6.
+
+The completed material includes:
+
+1. **6A:** Understanding convolutional feature maps.
+2. **6B:** Creating synthetic images with known spatial structures.
+3. **6C:** Defining convolutional filters using PyTorch.
+4. **6D:** Generating and visualizing feature maps.
+5. **6E:** Investigating ReLU activation.
+6. **6F:** Combining multiple filters within a single convolutional layer.
+7. **6G:** Applying existing filters to new image structures.
+
+Collectively, these exercises strengthened my understanding of how convolutional layers transform raw image data into multiple feature representations.
+
+## Connection to Previous Work
+
+Notebook 01 introduced image representation, RGB channels, tensor dimensions, normalization, and GPU processing.
+
+Earlier sections of Notebook 02 covered convolution mathematics, reusable NumPy implementations, edge detection, stride, padding, and PyTorch convolutional layers.
+
+Exercise 6 brought these concepts together through practical feature map generation and visualization.
+
+This work also reinforced concepts from Project 01, including PyTorch modules, tensor manipulation, forward passes, and nonlinear activation functions.
+
+The primary advancement has been applying these concepts to spatially structured image data rather than tabular features.
+
+## Relevance to Satellite Image Classification
+
+Convolutional feature extraction will be central to developing deep-learning models for the EuroSAT dataset.
+
+Satellite images contain complex visual characteristics, including agricultural field patterns, road boundaries, forest textures, waterways, and urban structures.
+
+A CNN can learn collections of filters that respond to different spatial patterns within these images.
+
+Combining the outputs of multiple filters allows deeper network layers to construct increasingly informative representations for classification.
+
+The ability to visualize and interpret feature maps will also support later experiments involving model explainability and error analysis.
+
+## Next Steps
+
+1. Begin Exercise 7: Multiple Input Channels and Filters.
+2. Investigate how convolutional layers process RGB images containing three channels.
+3. Examine convolution weight tensor dimensions for multichannel inputs.
+4. Understand how individual filters combine information across input channels.
+5. Generate multiple output feature maps from RGB images.
+6. Continue toward Exercise 8: GPU-Accelerated Convolution.
+7. Prepare for the development of the first CNN baseline for EuroSAT satellite classification.
+
+## Session Summary
+
+Completed Exercise 6G of Notebook 02, applying previously defined convolutional filters to a synthetic diagonal image and visualizing the resulting feature maps.
+
+Investigated how the same filters respond to different geometric structures and reinforced the importance of multiple feature representations in convolutional neural networks.
+
+Successfully completed all sections of Exercise 6, establishing a foundation for understanding more advanced convolutional architectures.
+
+**Current milestone:** Notebook 02 — Exercises 1–6 completed.
+
+**Next milestone:** Exercise 7 — Multiple Input Channels and Filters.
