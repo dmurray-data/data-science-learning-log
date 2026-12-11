@@ -1222,3 +1222,178 @@ This session established the foundation for investigating how convolutional laye
 **Current milestone:** Notebook 02 — Exercises 7A and 7B completed.
 
 **Next milestone:** Exercise 7C — Applying a Multichannel Convolution.
+
+# Learning Log — December 11, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `02_convolutions_and_feature_maps.ipynb`  
+**Phase:** 1 — Computer Vision Foundations  
+**Status:** In Progress
+
+## Today's Progress
+
+Continued working on Project 02 of my 12-month data science and machine-learning portfolio development plan.
+
+Completed Exercise 7C of Notebook 02, focusing on implementing multichannel convolution using PyTorch and understanding how separate RGB input channels contribute to a single output feature map.
+
+This session built upon Exercises 7A and 7B, where I explored the mathematical foundations of multichannel convolution and created a synthetic RGB image containing distinct geometric patterns in each color channel.
+
+### 1. Creating a Multichannel Convolutional Layer
+
+Configured a PyTorch convolutional layer capable of processing three input channels and producing one output feature map.
+
+- Created an `nn.Conv2d` layer with three input channels.
+- Configured one output channel using `out_channels=1`.
+- Selected a 3 × 3 kernel with stride 1 and padding 1.
+- Disabled bias to focus on the contributions from convolutional weights.
+- Examined the layer configuration and weight tensor dimensions.
+
+The convolutional layer was configured as:
+
+```python
+conv_layer = nn.Conv2d(
+    in_channels=3,
+    out_channels=1,
+    kernel_size=3,
+    stride=1,
+    padding=1,
+    bias=False
+)
+```
+
+The resulting weight tensor had shape:
+
+\[
+(1,3,3,3)
+\]
+
+This demonstrated that a single output filter contains a separate 3 × 3 kernel for each of the three input channels.
+
+### 2. Defining Channel-Specific Convolution Kernels
+
+Created three manually specified kernels designed to process different spatial patterns within the RGB channels.
+
+- Defined a vertical-edge detection kernel for the red channel.
+- Defined a horizontal-edge detection kernel for the green channel.
+- Created a 3 × 3 averaging kernel for the blue channel.
+- Used `torch.tensor()` and `torch.ones()` to construct the filters.
+- Reviewed how each kernel emphasizes different characteristics of its corresponding input channel.
+
+The experiment demonstrated how a multichannel filter can combine different types of spatial information within a single convolutional operation.
+
+### 3. Assigning Convolutional Weights
+
+Manually replaced the convolutional layer's initialized weights with the three channel-specific kernels.
+
+- Used `torch.no_grad()` to modify parameters without recording the assignments for gradient computation.
+- Assigned the vertical-edge kernel to the red input channel.
+- Assigned the horizontal-edge kernel to the green input channel.
+- Assigned the averaging kernel to the blue input channel.
+- Examined the indexing structure used to access individual kernels within the weight tensor.
+
+The assignments followed the structure:
+
+```python
+conv_layer.weight[0, 0] = red_kernel
+conv_layer.weight[0, 1] = green_kernel
+conv_layer.weight[0, 2] = blue_kernel
+```
+
+This reinforced the relationship between output filters, input channels, and individual convolution kernel weights.
+
+### 4. Performing Multichannel Convolution
+
+Applied the configured convolutional layer to the synthetic RGB image created in Exercise 7B.
+
+- Performed a forward pass using `conv_layer(rgb_tensor)`.
+- Used `torch.no_grad()` because the experiment did not require gradient calculations.
+- Examined the input and output tensor dimensions.
+- Investigated how the convolutional layer combines information from the three RGB channels.
+
+The input tensor had shape:
+
+\[
+(1,3,64,64)
+\]
+
+The output tensor had shape:
+
+\[
+\boxed{(1,1,64,64)}
+\]
+
+This confirmed that a convolutional layer can process three input channels while generating only one output feature map.
+
+## Skills Practiced
+
+- Configuring multichannel convolutional layers using `nn.Conv2d`
+- Understanding input and output channel relationships
+- Inspecting convolutional weight tensor dimensions
+- Designing channel-specific convolution kernels
+- Manually assigning PyTorch layer weights
+- Using `torch.no_grad()` for parameter manipulation
+- Performing convolutional forward passes
+- Interpreting multidimensional tensor shapes
+- Understanding RGB channel contributions
+- Applying fixed filters to synthetic image data
+
+## Key Takeaways
+
+A convolutional layer can process multiple input channels while producing a different number of output channels.
+
+For an ordinary convolution, each output filter contains one kernel for every input channel.
+
+The convolution responses from these channel-specific kernels are summed to produce one output feature map, with an optional bias added afterward.
+
+The number of output feature maps is determined by `out_channels`, not by the number of input channels.
+
+Manually assigning convolutional weights provides a controlled way to understand multichannel convolution before working with learned filters.
+
+PyTorch automatically performs the channel-specific convolution operations and combines their results during the forward pass.
+
+## Connection to Previous Work
+
+Exercise 7A introduced the mathematical principles of multichannel convolution, while Exercise 7B established a synthetic RGB image containing known spatial structures.
+
+Today's exercise applied those concepts by implementing a multichannel convolutional layer and assigning different kernels to individual input channels.
+
+This also extended the work completed in Exercise 6F, where multiple convolutional filters were applied to a single grayscale input channel.
+
+The distinction between these two configurations is important:
+
+- Exercise 6F: One input channel and multiple output filters.
+- Exercise 7C: Multiple input channels and one output filter.
+
+Together, these exercises demonstrate how convolutional layers can vary independently in their number of input and output channels.
+
+## Relevance to Satellite Image Classification
+
+Multichannel convolution will be essential when developing convolutional neural networks for the EuroSAT dataset.
+
+EuroSAT RGB images contain three channels of color information that can help distinguish land-use categories.
+
+Convolutional filters can learn to combine information from these channels while detecting spatial patterns such as field boundaries, roads, waterways, vegetation, and built environments.
+
+Understanding how channel-specific kernels contribute to output feature maps provides the foundation for constructing CNN architectures capable of learning meaningful representations from satellite images.
+
+## Next Steps
+
+1. Begin Exercise 7D: Visualizing Individual Channel Contributions.
+2. Apply the red, green, and blue kernels separately using `torch.nn.functional.conv2d()`.
+3. Examine the feature map generated by each input channel.
+4. Sum the channel-specific responses manually.
+5. Verify that their sum matches the output from the multichannel convolutional layer.
+6. Visualize the individual responses and combined feature map.
+7. Continue to Exercise 7E: Multiple Output Filters and Parameter Counts.
+
+## Session Summary
+
+Completed Exercise 7C of Notebook 02, implementing a multichannel convolutional layer that processes RGB images using separate channel-specific kernels.
+
+Developed practical experience configuring `nn.Conv2d`, inspecting convolution weight dimensions, assigning filter weights, and performing forward passes with multichannel image tensors.
+
+This session established an important connection between the mathematics of multichannel convolution and its implementation in PyTorch.
+
+**Current milestone:** Notebook 02 — Exercises 7A, 7B, and 7C completed.
+
+**Next milestone:** Exercise 7D — Visualizing Individual Channel Contributions.
