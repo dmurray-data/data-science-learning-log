@@ -1559,3 +1559,199 @@ This session provided practical experience validating convolution operations and
 **Current milestone:** Notebook 02 — Exercises 7A through 7D completed.
 
 **Next milestone:** Exercise 7E — Multiple Output Filters and Parameter Counts.
+
+# Learning Log — December 12, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `02_convolutions_and_feature_maps.ipynb`  
+**Phase:** 1 — Computer Vision Foundations  
+**Status:** In Progress
+
+## Today's Progress
+
+Continued working on Project 02 of my 12-month data science and machine-learning portfolio development plan.
+
+Completed Exercise 7E of Notebook 02, focusing on understanding multiple output filters in convolutional neural networks and calculating the number of trainable parameters in PyTorch convolutional layers.
+
+This session built upon Exercises 7A–7D, which introduced multichannel convolution, RGB image processing, and the combination of channel-specific convolution responses.
+
+The primary objective was to understand how increasing the number of output filters affects feature map dimensions, convolutional weight tensors, and model complexity.
+
+### 1. Creating a Convolutional Layer with Multiple Output Filters
+
+Configured a PyTorch convolutional layer capable of processing three-channel RGB images and generating four output feature maps.
+
+- Created an `nn.Conv2d` layer with three input channels.
+- Configured four output filters using `out_channels=4`.
+- Selected a 3 × 3 kernel with stride 1 and padding 1.
+- Enabled bias parameters.
+- Examined the resulting convolutional weight and bias tensor dimensions.
+- Reinforced the distinction between input channels and output filters.
+
+The convolutional layer was configured as:
+
+```python
+multi_filter_layer = nn.Conv2d(
+    in_channels=3,
+    out_channels=4,
+    kernel_size=3,
+    stride=1,
+    padding=1,
+    bias=True
+)
+```
+
+The resulting weight tensor had shape:
+
+\[
+(4,3,3,3)
+\]
+
+The bias tensor had shape:
+
+\[
+(4)
+\]
+
+This demonstrated that each of the four output filters contains three separate 3 × 3 kernels, one for each RGB input channel.
+
+### 2. Calculating Trainable Parameters
+
+Investigated how the architecture of a convolutional layer determines its trainable parameter count.
+
+For an ordinary convolutional layer with one bias per output channel:
+
+\[
+N_{\text{total}}=C_{\text{out}}(C_{\text{in}}K_HK_W+1)
+\]
+
+Where:
+
+- \(C_{\text{out}}\): Number of output filters.
+- \(C_{\text{in}}\): Number of input channels.
+- \(K_H\): Kernel height.
+- \(K_W\): Kernel width.
+- The additional 1 represents the bias parameter associated with each output filter.
+
+For the layer created during this exercise:
+
+\[
+N_{\text{weights}}=4\times3\times3\times3=108
+\]
+
+\[
+N_{\text{biases}}=4
+\]
+
+Therefore:
+
+\[
+\boxed{N_{\text{total}}=112}
+\]
+
+This exercise demonstrated how the number of input channels, output filters, and kernel dimensions determines the number of trainable parameters.
+
+### 3. Verifying Parameter Counts with PyTorch
+
+Used PyTorch to independently verify the parameter count calculated manually.
+
+- Accessed the convolutional layer's parameters using `.parameters()`.
+- Used `.numel()` to count the elements in each parameter tensor.
+- Applied Python's `sum()` function to calculate the total number of trainable parameters.
+- Compared the result with the manually calculated value.
+- Reinforced the importance of validating mathematical calculations using code.
+
+The expected parameter count was 112, consisting of 108 weights and four biases.
+
+### 4. Generating Multiple Feature Maps
+
+Applied the convolutional layer to the synthetic RGB image developed in previous exercises.
+
+- Used `torch.no_grad()` to perform a forward pass without tracking gradients.
+- Processed an input tensor with shape `(1, 3, 64, 64)`.
+- Examined the resulting output tensor dimensions.
+- Generated four output feature maps using a single convolutional layer.
+- Reinforced the relationship between `out_channels` and the number of output feature maps.
+
+The resulting tensor had shape:
+
+\[
+\boxed{(1,4,64,64)}
+\]
+
+Because the convolutional layer had randomly initialized weights and had not been trained, the resulting feature maps were not expected to detect specific meaningful patterns consistently.
+
+## Skills Practiced
+
+- Configuring PyTorch `nn.Conv2d` layers
+- Understanding multiple output filters
+- Interpreting convolutional weight tensor dimensions
+- Inspecting bias tensors
+- Calculating convolutional parameter counts
+- Using `.parameters()` and `.numel()`
+- Verifying mathematical calculations with PyTorch
+- Understanding the relationship between model architecture and complexity
+- Performing forward passes through convolutional layers
+- Interpreting output feature map dimensions
+
+## Key Takeaways
+
+A convolutional layer can process multiple input channels and generate multiple output feature maps simultaneously.
+
+For ordinary convolutional layers, the weight tensor has dimensions:
+
+\[
+(C_{\text{out}},C_{\text{in}},K_H,K_W)
+\]
+
+Each output filter contains a separate kernel for every input channel.
+
+The number of output filters determines the number of output feature maps produced by the layer.
+
+The trainable parameter count depends on the number of input channels, output filters, kernel dimensions, and whether bias parameters are enabled.
+
+Unlike a fully connected layer operating on flattened image data, the number of convolutional weight parameters does not directly depend on the image's height or width.
+
+Understanding parameter counts is important for evaluating model complexity, computational requirements, and architectural design choices.
+
+## Connection to Previous Work
+
+Exercises 7A–7D established how convolutional filters process RGB images and combine information across input channels.
+
+Today's exercise extended that knowledge by introducing multiple output filters and examining how convolutional architecture affects the number of trainable parameters.
+
+This also reinforced concepts developed during Project 01, where I investigated neural-network architectures, parameter counts, and model complexity using PyTorch.
+
+The ability to calculate and interpret parameter counts will be useful when comparing different CNN architectures later in Project 02.
+
+## Relevance to Satellite Image Classification
+
+Understanding convolutional parameter counts will be important when designing the first CNN baseline for the EuroSAT dataset.
+
+Satellite imagery contains complex visual structures that may require multiple filters to represent effectively.
+
+Increasing the number of output filters allows a convolutional layer to learn a greater variety of feature representations, but also increases its parameter count and computational requirements.
+
+These tradeoffs will become important when comparing CNN architectures, evaluating GPU performance, and determining whether more complex models provide meaningful improvements in classification performance.
+
+## Next Steps
+
+1. Begin Exercise 7F: Manual Multichannel Convolution Verification.
+2. Create a small three-channel numerical image using NumPy.
+3. Define a corresponding multichannel convolution kernel.
+4. Calculate the convolution result manually using elementwise multiplication and summation.
+5. Verify the result using PyTorch's `F.conv2d()`.
+6. Complete Exercise 7G by investigating how removing one input channel's contribution affects the output feature map.
+7. Prepare for Exercise 8: GPU-Accelerated Convolution.
+
+## Session Summary
+
+Completed Exercise 7E of Notebook 02, investigating how convolutional layers use multiple output filters and how architectural parameters determine the number of trainable weights and biases.
+
+Developed practical experience calculating parameter counts, verifying those calculations with PyTorch, and interpreting the output dimensions of multichannel convolutional layers.
+
+This session strengthened my understanding of convolutional network architecture and model complexity.
+
+**Current milestone:** Notebook 02 — Exercises 7A through 7E completed.
+
+**Next milestone:** Exercise 7F — Manual Multichannel Convolution Verification.
