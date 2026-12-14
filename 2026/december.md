@@ -1755,3 +1755,170 @@ This session strengthened my understanding of convolutional network architecture
 **Current milestone:** Notebook 02 — Exercises 7A through 7E completed.
 
 **Next milestone:** Exercise 7F — Manual Multichannel Convolution Verification.
+
+# Learning Log — December 14, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `02_convolutions_and_feature_maps.ipynb`  
+**Phase:** 1 — Computer Vision Foundations  
+**Status:** In Progress
+
+## Today's Progress
+
+Continued working on Project 02 of my 12-month data science and machine-learning portfolio development plan.
+
+Completed Exercise 7F of Notebook 02, focusing on manually calculating a multichannel convolution using NumPy and verifying the result against PyTorch's implementation.
+
+This session built upon previous exercises involving RGB image processing, channel-specific convolution kernels, multiple output filters, and convolutional parameter counts.
+
+The primary objective was to strengthen my understanding of the mathematics underlying multichannel convolution and demonstrate that PyTorch's optimized implementation produces results consistent with manual calculations.
+
+### 1. Creating a Small Multichannel Image
+
+Constructed a small numerical image containing three input channels to make the convolution calculations easier to inspect.
+
+- Created a three-dimensional NumPy array using `np.array()`.
+- Organized the data using the channel-first `(C, H, W)` convention.
+- Defined three separate 2 × 2 input channels.
+- Used `float32` to represent the numerical values.
+- Examined the relationship between image channels and their spatial dimensions.
+
+The input image had shape:
+
+\[
+(3,2,2)
+\]
+
+This provided a controlled example for investigating how convolution combines information from multiple channels.
+
+### 2. Defining a Multichannel Convolution Kernel
+
+Created a convolution kernel containing separate weights for each input channel.
+
+- Defined a three-dimensional NumPy array containing three 2 × 2 kernels.
+- Examined how the kernel dimensions correspond to the input image channels.
+- Reviewed the role of positive, negative, and zero weights.
+- Reinforced how each input channel contributes to a single convolution output.
+
+The kernel had shape:
+
+\[
+(3,2,2)
+\]
+
+This demonstrated that one multichannel output filter contains a separate two-dimensional kernel for each input channel.
+
+### 3. Calculating the Convolution Manually
+
+Used NumPy to calculate the convolution output through elementwise multiplication and summation.
+
+- Applied elementwise multiplication between the input image and kernel arrays.
+- Used `np.sum()` to combine the products across all three channels.
+- Examined the numerical contribution of each input channel.
+- Verified the final calculated output.
+
+The channel contributions were:
+
+\[
+R=-3
+\]
+
+\[
+G=-1
+\]
+
+\[
+B=42
+\]
+
+The combined output was:
+
+\[
+Y=-3-1+42=\boxed{38}
+\]
+
+This calculation demonstrated how channel-specific responses are combined into a single output value during multichannel convolution.
+
+### 4. Verifying the Result with PyTorch
+
+Compared the manually calculated result against PyTorch's functional convolution implementation.
+
+- Converted the NumPy input image and kernel into PyTorch tensors.
+- Used `unsqueeze(0)` to add the necessary batch and output-filter dimensions.
+- Applied `torch.nn.functional.conv2d()` to perform the convolution.
+- Extracted the resulting scalar using `.item()`.
+- Used `np.isclose()` to compare the manual and PyTorch results.
+
+Both implementations produced the expected value of 38.
+
+This confirmed that the manual NumPy calculation was consistent with PyTorch's multichannel cross-correlation operation.
+
+## Skills Practiced
+
+- Creating multichannel NumPy arrays
+- Understanding channel-first image representations
+- Defining multichannel convolution kernels
+- Elementwise array multiplication
+- Summation across multiple dimensions
+- Manual convolution calculations
+- Converting NumPy arrays into PyTorch tensors
+- Manipulating tensor dimensions using `unsqueeze()`
+- Using `torch.nn.functional.conv2d()`
+- Extracting scalar tensor values
+- Numerical verification using `np.isclose()`
+
+## Key Takeaways
+
+Multichannel convolution combines information from multiple input channels through channel-specific kernel operations.
+
+Each input channel is multiplied by its corresponding kernel, and the resulting products are summed to produce an output value.
+
+For ordinary convolutional layers, each output filter contains a separate kernel for every input channel.
+
+PyTorch's convolution implementation performs the same underlying mathematical operation demonstrated through manual NumPy calculations.
+
+Comparing independent implementations provides a useful technique for verifying numerical algorithms and understanding the behavior of machine-learning frameworks.
+
+Although the operation is commonly called convolution in deep learning, PyTorch implements cross-correlation, meaning the kernels are not flipped before multiplication.
+
+## Connection to Previous Work
+
+Exercise 7D demonstrated how convolution responses from separate RGB channels combine into a single feature map.
+
+Exercise 7E introduced multiple output filters and calculations of convolutional parameter counts.
+
+Today's exercise extended this understanding by verifying multichannel convolution mathematically using a small numerical example.
+
+This also reinforced skills developed throughout Project 01 and Notebook 01, particularly tensor manipulation, numerical computation, array operations, and validating mathematical results through programming.
+
+## Relevance to Satellite Image Classification
+
+Understanding multichannel convolution is essential for developing CNN architectures capable of processing EuroSAT RGB satellite imagery.
+
+Satellite images contain color and spatial information distributed across multiple channels.
+
+Convolutional layers combine this information using learned kernel weights, allowing the network to identify visual characteristics relevant to land-use classification.
+
+Manually verifying multichannel convolution provides a stronger understanding of the operations that will occur within the CNN baseline developed later in Project 02.
+
+This knowledge will also be useful when troubleshooting tensor dimensions, investigating model architectures, and interpreting learned convolutional filters.
+
+## Next Steps
+
+1. Begin Exercise 7G: Final Multichannel Convolution Experiment.
+2. Modify an existing convolutional layer to disable one input channel's contribution.
+3. Compare the original and modified convolution outputs.
+4. Visualize the difference between the resulting feature maps.
+5. Verify that the difference corresponds to the removed channel's contribution.
+6. Complete Exercise 7 and document the results.
+7. Begin Exercise 8: GPU-Accelerated Convolution and Benchmarking on the NVIDIA DGX Spark.
+
+## Session Summary
+
+Completed Exercise 7F of Notebook 02, manually calculating a multichannel convolution using NumPy and verifying the result with PyTorch.
+
+Strengthened my understanding of how channel-specific convolution responses combine mathematically and gained additional experience validating numerical operations across different implementations.
+
+**Current milestone:** Notebook 02 — Exercises 7A through 7F completed.
+
+**Next milestone:** Exercise 7G — Investigating Individual Input Channel Contributions.
