@@ -1922,3 +1922,195 @@ Strengthened my understanding of how channel-specific convolution responses comb
 **Current milestone:** Notebook 02 — Exercises 7A through 7F completed.
 
 **Next milestone:** Exercise 7G — Investigating Individual Input Channel Contributions.
+
+# Learning Log — December 14, 2026 (Additional Session)
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `02_convolutions_and_feature_maps.ipynb`  
+**Phase:** 1 — Computer Vision Foundations  
+**Status:** Exercise 7 Completed
+
+## Today's Progress
+
+Continued working on Project 02 of my 12-month data science and machine-learning portfolio development plan.
+
+Completed Exercise 7G of Notebook 02 and reviewed the concepts covered throughout Exercise 7, marking the completion of the multichannel convolution section.
+
+This session focused on understanding how individual input channels contribute to convolutional feature maps and how modifying a channel's filter weights changes the output.
+
+The review reinforced concepts involving RGB image processing, convolutional weight tensors, multiple output filters, parameter counts, and mathematical verification.
+
+### 1. Exercise 7G — Modifying Input Channel Contributions
+
+Investigated how changing the weights associated with an individual input channel affects a convolutional layer's output.
+
+- Created an independent copy of the previously configured convolutional layer using `copy.deepcopy()`.
+- Preserved the original layer's weights for comparison.
+- Used `torch.no_grad()` to modify the copied layer's parameters.
+- Set the blue-channel kernel weights to zero.
+- Applied both the original and modified convolutional layers to the same synthetic RGB image.
+- Generated feature maps for comparison.
+
+This demonstrated how individual input channels contribute to the output of a multichannel convolutional layer.
+
+By setting the blue-channel kernel weights to zero, the modified layer no longer incorporated information from that channel.
+
+### 2. Comparing Original and Modified Feature Maps
+
+Used Matplotlib to compare the convolutional outputs before and after disabling the blue-channel contribution.
+
+- Visualized the original combined feature map.
+- Visualized the modified feature map without the blue-channel contribution.
+- Calculated the difference between the two outputs.
+- Displayed the difference as a separate feature map.
+- Examined how removing one channel's contribution changed the spatial information represented in the output.
+
+The experiment demonstrated how a convolutional filter combines information from multiple channels and how each channel can influence the resulting feature representation.
+
+### 3. Verifying Channel Contributions Mathematically
+
+Compared the difference between the original and modified convolution outputs with the blue-channel response calculated in Exercise 7D.
+
+- Used `torch.allclose()` to verify numerical agreement.
+- Reinforced the relationship between multichannel convolution and the summation of channel-specific responses.
+- Confirmed the mathematical reasoning behind disabling one input channel.
+
+For a convolutional layer without bias:
+
+\[
+Y=R+G+B
+\]
+
+After removing the blue-channel contribution:
+
+\[
+Y_{\text{modified}}=R+G
+\]
+
+Therefore:
+
+\[
+Y-Y_{\text{modified}}=B
+\]
+
+This demonstrated that the difference between the two convolution outputs isolates the contribution from the disabled channel.
+
+### 4. Exercise 7 — Conceptual Review
+
+Reviewed the major concepts introduced throughout the multichannel convolution section.
+
+Topics included:
+
+- RGB image representation and channel-first tensor formatting.
+- Multichannel convolution mathematics.
+- Channel-specific convolution kernels.
+- Combining input-channel responses into a single feature map.
+- Multiple output filters within a convolutional layer.
+- PyTorch convolutional weight tensor dimensions.
+- Calculating trainable weights and biases.
+- Manual verification of convolution results using NumPy.
+- Comparing independent implementations using PyTorch.
+- Understanding how channel weights influence feature extraction.
+
+Revisited the standard convolutional weight tensor structure:
+
+\[
+(C_{out},C_{in},K_H,K_W)
+\]
+
+Also reviewed the trainable parameter count for an ordinary convolutional layer with bias:
+
+\[
+N_{\text{parameters}}=C_{out}(C_{in}K_HK_W+1)
+\]
+
+These concepts provide the foundation for understanding how convolutional neural networks process RGB images and how their architectural configurations influence model complexity.
+
+## Skills Practiced
+
+- Modifying convolutional layer parameters
+- Creating independent copies of PyTorch modules
+- Using `copy.deepcopy()`
+- Using `torch.no_grad()` for weight modifications
+- Analyzing individual input-channel contributions
+- Comparing convolutional feature maps
+- Performing elementwise tensor subtraction
+- Visualizing differences between feature maps
+- Verifying numerical results with `torch.allclose()`
+- Understanding multichannel convolution mathematics
+- Reviewing convolutional parameter calculations
+- Interpreting convolutional layer architectures
+
+## Key Takeaways
+
+Multichannel convolution combines information from separate input channels using channel-specific kernel weights.
+
+Each output filter contains a kernel for every input channel in an ordinary convolutional layer.
+
+The individual channel responses are summed to produce an output feature map, with an optional bias added.
+
+Removing one channel's kernel contribution changes the output by the amount that channel originally contributed.
+
+Comparing original and modified convolutional layers provides a useful method for investigating how different inputs influence feature representations.
+
+The number of output filters determines how many feature maps are produced, while the number of input channels determines how many channel-specific kernels each output filter contains.
+
+Convolutional parameter counts depend on the numbers of input and output channels, kernel dimensions, and bias configuration.
+
+These concepts are essential for understanding and designing convolutional neural networks that process color images.
+
+## Exercise 7 — Overall Accomplishments
+
+Completed all seven sections of Exercise 7:
+
+1. **7A:** Understanding multichannel convolution.
+2. **7B:** Creating synthetic RGB images.
+3. **7C:** Applying multichannel convolution using PyTorch.
+4. **7D:** Visualizing individual channel contributions.
+5. **7E:** Multiple output filters and parameter counts.
+6. **7F:** Manual multichannel convolution verification.
+7. **7G:** Investigating individual input-channel contributions.
+
+The completed exercises established both a mathematical and practical understanding of how convolutional layers process images containing multiple input channels.
+
+## Connection to Previous Work
+
+Notebook 01 introduced image representation, RGB channels, tensor manipulation, normalization, and GPU operations.
+
+Earlier sections of Notebook 02 introduced convolution mathematics, reusable NumPy implementations, stride, padding, edge detection, feature maps, and ReLU activation.
+
+Exercise 7 combined these concepts into a more complete understanding of multichannel convolution.
+
+The exercises also reinforced concepts from Project 01, including PyTorch module construction, parameter management, tensor operations, and model architecture analysis.
+
+## Relevance to Satellite Image Classification
+
+Understanding multichannel convolution is essential for developing CNN architectures capable of processing EuroSAT RGB satellite images.
+
+Satellite imagery contains spatial and color information that can help distinguish different land-use categories.
+
+Convolutional filters can learn to combine these sources of information to identify characteristics associated with vegetation, water, roads, agricultural fields, and developed environments.
+
+The ability to analyze individual channel contributions also provides a foundation for future model interpretation and explainability experiments.
+
+## Next Steps
+
+1. Begin Exercise 8: GPU-Accelerated Convolution and Benchmarking.
+2. Review how PyTorch transfers image tensors and convolutional layers between CPU and GPU.
+3. Perform convolution operations using CUDA on the NVIDIA DGX Spark.
+4. Measure convolution execution time.
+5. Compare CPU and GPU performance using equivalent workloads.
+6. Investigate the effects of batch size and image dimensions on performance.
+7. Complete Notebook 02 and prepare for Notebook 03: Satellite Dataset Exploration.
+
+## Session Summary
+
+Completed Exercise 7G and reviewed the concepts covered throughout Exercise 7 of Notebook 02.
+
+Developed practical experience isolating individual input-channel contributions, modifying convolutional weights, comparing feature maps, and verifying the mathematical behavior of multichannel convolution.
+
+Successfully completed the multichannel convolution section, establishing the foundation needed to begin GPU-accelerated convolution experiments.
+
+**Current milestone:** Notebook 02 — Exercises 1–7 completed.
+
+**Next milestone:** Exercise 8 — GPU-Accelerated Convolution and Benchmarking.
