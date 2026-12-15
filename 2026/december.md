@@ -2114,3 +2114,191 @@ Successfully completed the multichannel convolution section, establishing the fo
 **Current milestone:** Notebook 02 — Exercises 1–7 completed.
 
 **Next milestone:** Exercise 8 — GPU-Accelerated Convolution and Benchmarking.
+
+# Learning Log — December 15, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `02_convolutions_and_feature_maps.ipynb`  
+**Phase:** 1 — Computer Vision Foundations  
+**Status:** In Progress — Exercise 8A Completed
+
+## Today's Progress
+
+Continued working on Project 02 of my 12-month data science and machine-learning portfolio development plan.
+
+Began Exercise 8 of Notebook 02, focusing on GPU-accelerated convolution and performance benchmarking using PyTorch on the NVIDIA DGX Spark.
+
+Completed the introductory Markdown documentation and Exercise 8A, which covered GPU configuration, CUDA availability, device management, and the computational advantages of GPU-based convolution.
+
+This session marked the transition from understanding how convolutional operations work mathematically to investigating how efficiently they execute on different computing devices.
+
+### 1. Creating the Exercise 8 Documentation
+
+Added a new Markdown section introducing GPU convolution and performance benchmarking.
+
+- Established the objectives and scope of Exercise 8.
+- Documented the research questions guiding the upcoming experiments.
+- Outlined the methodology for comparing CPU and GPU convolution performance.
+- Identified important benchmarking considerations, including warm-up iterations, repeated measurements, and synchronization.
+- Established latency, throughput, and relative speedup as the primary performance metrics.
+
+The documentation provides a structured foundation for the remaining experiments in Exercise 8.
+
+### 2. Exercise 8A — Understanding GPU Convolution
+
+Reviewed why GPUs are particularly well suited to convolutional neural network workloads.
+
+- Examined how convolution operations involve large numbers of independent mathematical calculations.
+- Reviewed the parallel processing capabilities of GPUs.
+- Investigated how increasing batch size, image dimensions, and filter counts affects computational requirements.
+- Compared the general characteristics of CPU and GPU execution.
+- Discussed why GPU acceleration does not guarantee faster execution for every workload.
+
+An important observation was that small operations may execute efficiently on CPUs because GPU kernel-launch overhead and related costs can outweigh the advantages of parallelism.
+
+Larger convolutional workloads can provide more opportunities for GPU acceleration.
+
+### 3. Understanding Convolutional Workload Dimensions
+
+Examined a representative convolutional layer configured with:
+
+- Three input channels.
+- Thirty-two output filters.
+- A 3 × 3 convolution kernel.
+- Stride 1 and padding 1.
+
+For a batch of 64 RGB images measuring 128 × 128 pixels, the input tensor has shape:
+
+\[
+(64,3,128,128)
+\]
+
+The output tensor has shape:
+
+\[
+(64,32,128,128)
+\]
+
+The total number of output elements is:
+
+\[
+64\times32\times128\times128
+=\boxed{33,554,432}
+\]
+
+This calculation illustrated how convolutional workloads can grow substantially when processing larger batches or generating additional feature maps.
+
+### 4. Inspecting the DGX Spark Environment
+
+Used PyTorch and Python to inspect the computational environment.
+
+- Imported PyTorch, NumPy, pandas, Matplotlib, and supporting Python libraries.
+- Used `torch.__version__` to inspect the installed PyTorch version.
+- Used `torch.version.cuda` to inspect CUDA compatibility information.
+- Checked GPU availability using `torch.cuda.is_available()`.
+- Examined the available CUDA device information.
+- Used `platform.machine()` to inspect the CPU architecture.
+- Used `torch.get_num_threads()` to inspect PyTorch's configured CPU thread count.
+
+These checks established the environment information needed to document and reproduce future CPU-versus-GPU performance measurements.
+
+### 5. Configuring CPU and GPU Devices
+
+Defined PyTorch device objects for CPU and CUDA execution.
+
+```python
+cpu_device = torch.device("cpu")
+
+gpu_device = torch.device(
+    "cuda" if torch.cuda.is_available() else "cpu"
+)
+```
+
+Reviewed how PyTorch uses device objects to determine where tensors and neural-network modules are stored and where their operations execute.
+
+Added a CUDA availability assertion to ensure that the later GPU benchmarking experiments are conducted in a CUDA-enabled environment.
+
+This reinforced the importance of explicitly managing device placement when working with GPU-accelerated machine-learning workloads.
+
+## Skills Practiced
+
+- Documenting experimental objectives in Jupyter notebooks
+- Understanding GPU parallel processing
+- Analyzing convolutional computational workloads
+- Interpreting convolution input and output dimensions
+- Inspecting the PyTorch and CUDA environment
+- Checking CUDA device availability
+- Examining CPU architecture and thread configuration
+- Creating PyTorch device objects
+- Understanding CPU and GPU device placement
+- Preparing reproducible benchmarking experiments
+
+## Key Takeaways
+
+Convolutional neural networks perform mathematical operations that can benefit substantially from GPU parallelism.
+
+The computational demands of convolution increase with batch size, image resolution, kernel dimensions, input channels, and output filters.
+
+GPU acceleration is workload-dependent. Small operations may not benefit significantly from GPU execution because of associated overhead.
+
+PyTorch provides built-in functionality for inspecting CUDA availability and managing execution devices.
+
+Reliable performance benchmarking requires understanding the hardware and software environment before conducting experiments.
+
+Recording system configuration is important for reproducibility and meaningful performance comparisons.
+
+## Connection to Previous Work
+
+Exercises 1–7 of Notebook 02 established the mathematical and practical foundations of convolutional neural networks.
+
+Those exercises covered manual convolution calculations, edge detection, stride, padding, PyTorch convolutional layers, feature maps, activation functions, and multichannel RGB convolution.
+
+Exercise 8 builds upon this foundation by investigating the computational performance of convolution operations.
+
+This work also connects directly to Project 00, where I benchmarked CPU and GPU processing using the NYC Yellow Taxi dataset.
+
+The benchmarking principles developed during that project, including repeated measurements and performance comparisons, will now be applied to deep-learning operations.
+
+Additionally, Project 01 introduced GPU-based neural-network training using PyTorch, providing experience with CUDA tensors and model execution.
+
+Exercise 8 combines these earlier experiences within a computer-vision context.
+
+## Relevance to Satellite Image Classification
+
+GPU acceleration will play an important role in training convolutional neural networks on the EuroSAT dataset.
+
+The classification models developed later in Project 02 will repeatedly process batches of satellite images through multiple convolutional layers.
+
+Understanding how GPU performance changes with batch size and workload complexity will help guide future decisions involving:
+
+- CNN architecture design.
+- Training batch size selection.
+- Computational efficiency.
+- GPU memory usage.
+- Training throughput.
+- Performance optimization.
+
+These concepts will also support comparisons between custom CNN architectures and more advanced pretrained models.
+
+## Next Steps
+
+1. Begin Exercise 8B: Running Convolution on CPU and GPU.
+2. Generate a synthetic batch of RGB images using PyTorch.
+3. Create an `nn.Conv2d` layer for the benchmarking experiments.
+4. Construct an identical GPU copy of the convolutional layer.
+5. Transfer the input tensor to the CUDA device.
+6. Execute equivalent convolution operations on both devices.
+7. Compare the resulting output tensor shapes and numerical values.
+8. Continue to Exercise 8C to investigate CUDA synchronization and accurate GPU timing.
+
+## Session Summary
+
+Began Exercise 8 of Notebook 02 by creating the introductory documentation and completing Exercise 8A.
+
+Reviewed the computational characteristics of convolution, explored the advantages and limitations of GPU acceleration, inspected the DGX Spark's PyTorch environment, and configured CPU and GPU device objects.
+
+Established the foundation for conducting reproducible convolutional performance benchmarks.
+
+**Current milestone:** Notebook 02 — Exercises 1–7 and 8A completed.
+
+**Next milestone:** Exercise 8B — Running Equivalent Convolution Operations on CPU and GPU.
