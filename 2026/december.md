@@ -2302,3 +2302,208 @@ Established the foundation for conducting reproducible convolutional performance
 **Current milestone:** Notebook 02 — Exercises 1–7 and 8A completed.
 
 **Next milestone:** Exercise 8B — Running Equivalent Convolution Operations on CPU and GPU.
+
+# Learning Log — December 16, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `02_convolutions_and_feature_maps.ipynb`  
+**Phase:** 1 — Computer Vision Foundations  
+**Hardware:** NVIDIA DGX Spark  
+**Status:** In Progress — Exercise 8B Completed
+
+## Today's Progress
+
+Continued working on Project 02 of my 12-month data science and machine-learning portfolio development plan.
+
+Completed Exercise 8B of Notebook 02, focusing on executing equivalent convolutional operations on CPU and GPU using PyTorch.
+
+This session built upon Exercise 8A, which introduced GPU acceleration, CUDA configuration, and device management.
+
+The primary objective was to establish that identical convolutional operations could execute on both devices and produce numerically comparable results before beginning performance benchmarking.
+
+### 1. Creating a Synthetic Image Batch
+
+Generated a batch of synthetic RGB images for convolutional processing.
+
+- Used `torch.manual_seed(42)` to support reproducibility.
+- Created a batch containing 16 synthetic images.
+- Configured each image with three color channels and spatial dimensions of 128 × 128 pixels.
+- Used `torch.rand()` to generate random floating-point pixel values.
+- Selected the `float32` data type.
+- Inspected the resulting tensor dimensions and device placement.
+
+The input tensor had shape:
+
+\[
+\boxed{(16,3,128,128)}
+\]
+
+This provided a consistent input dataset for comparing CPU and GPU convolution operations.
+
+### 2. Configuring the CPU Convolutional Layer
+
+Created a PyTorch convolutional layer to process the synthetic RGB images.
+
+The layer was configured as follows:
+
+```python
+conv_cpu = nn.Conv2d(
+    in_channels=3,
+    out_channels=32,
+    kernel_size=3,
+    stride=1,
+    padding=1,
+    bias=True
+)
+
+conv_cpu.eval()
+```
+
+The configuration included:
+
+- Three input channels corresponding to RGB image data.
+- Thirty-two output filters.
+- A 3 × 3 convolution kernel.
+- Stride 1 and padding 1 to preserve spatial dimensions.
+- Bias parameters enabled.
+
+Used `.eval()` to place the module in evaluation mode.
+
+This configuration produced 32 output feature maps for every input image.
+
+### 3. Creating an Identical GPU Convolutional Layer
+
+Created a GPU version of the convolutional layer while preserving the original weights.
+
+- Used `copy.deepcopy()` to duplicate the CPU convolutional module.
+- Transferred the copied module to the CUDA device using `.to()`.
+- Transferred the synthetic input tensor to the GPU.
+- Examined how PyTorch manages tensor and model device placement.
+- Maintained identical convolutional parameters across both devices.
+
+This established an important requirement for a fair benchmarking experiment: both devices must perform equivalent calculations using the same model parameters and input data.
+
+### 4. Performing CPU and GPU Forward Passes
+
+Executed the convolutional operation on both devices.
+
+- Used `torch.inference_mode()` to disable autograd-related work during inference.
+- Applied the CPU convolutional layer to the CPU input tensor.
+- Applied the GPU convolutional layer to the GPU input tensor.
+- Used `torch.cuda.synchronize()` to ensure queued CUDA operations completed.
+- Inspected the output tensor dimensions from both implementations.
+
+Both outputs had the expected shape:
+
+\[
+\boxed{(16,32,128,128)}
+\]
+
+This confirmed that the convolutional layers produced the same output dimensions despite executing on different hardware.
+
+### 5. Comparing Numerical Results
+
+Investigated whether the CPU and GPU implementations produced numerically equivalent convolutional outputs.
+
+- Transferred the GPU output tensor back to the CPU.
+- Calculated the maximum absolute difference between the outputs.
+- Used `torch.allclose()` to test numerical agreement within specified tolerances.
+- Reviewed why floating-point results may differ slightly between CPU and GPU implementations.
+
+The comparison used:
+
+```python
+torch.allclose(
+    output_cpu,
+    output_gpu_cpu,
+    rtol=1e-3,
+    atol=1e-5
+)
+```
+
+This exercise reinforced the distinction between exact numerical equality and approximate floating-point equivalence.
+
+CPU and GPU implementations may use different optimized algorithms and floating-point operation orders, potentially producing small numerical differences even when they perform mathematically equivalent calculations.
+
+Establishing numerical agreement provides a foundation for meaningful performance comparisons.
+
+## Skills Practiced
+
+- Creating reproducible synthetic image batches
+- Generating random PyTorch tensors
+- Configuring convolutional layers with `nn.Conv2d`
+- Managing CPU and GPU device placement
+- Copying model parameters using `copy.deepcopy()`
+- Transferring tensors and modules using `.to()`
+- Using `.eval()` and `torch.inference_mode()`
+- Executing GPU convolution with CUDA
+- Synchronizing GPU execution
+- Inspecting convolutional output tensor dimensions
+- Comparing numerical outputs across devices
+- Using `torch.allclose()` for floating-point validation
+- Calculating maximum absolute numerical differences
+
+## Key Takeaways
+
+PyTorch provides a consistent programming interface for executing convolutional operations on both CPU and GPU hardware.
+
+Convolutional modules and input tensors must be located on compatible devices before executing a forward pass.
+
+Using identical input tensors and model parameters is essential for making meaningful comparisons between implementations.
+
+The number of output channels determines how many feature maps a convolutional layer produces.
+
+`torch.inference_mode()` reduces autograd-related overhead when gradient computation is unnecessary.
+
+CUDA operations can execute asynchronously relative to the CPU, making synchronization important when coordinating GPU computations and measuring execution time.
+
+Numerical outputs from different devices may contain small floating-point differences even when the calculations are mathematically equivalent.
+
+Validating computational correctness should precede performance benchmarking.
+
+## Connection to Previous Work
+
+Exercise 8A introduced GPU convolution, system configuration, CUDA availability, and device management.
+
+Today's exercise extended that foundation by executing equivalent convolutional operations on the CPU and GPU.
+
+This also reinforced concepts developed earlier in Notebook 02, including convolutional layer configuration, input and output tensor dimensions, multiple output filters, and forward passes.
+
+Project 01 introduced GPU-based neural-network training with PyTorch, while Project 00 involved benchmarking CPU and GPU data-processing performance.
+
+Exercise 8B combines these experiences by applying reproducibility and numerical validation techniques to convolutional neural networks.
+
+## Relevance to Satellite Image Classification
+
+The ability to execute CNN operations on GPU hardware will be essential when developing and training models for the EuroSAT satellite image classification project.
+
+Training CNNs involves repeatedly processing image batches through convolutional layers, often with many filters and multiple stages of feature extraction.
+
+GPU acceleration can reduce the computational time required for these operations, depending on workload characteristics.
+
+Verifying that CPU and GPU implementations produce comparable numerical outputs also provides confidence in the correctness of model execution across devices.
+
+This foundation will support future experiments involving CNN training, batch-size optimization, model architecture comparisons, and computational performance analysis.
+
+## Next Steps
+
+1. Begin Exercise 8C: Understanding CUDA Timing and Synchronization.
+2. Investigate why asynchronous CUDA execution can produce misleading timing measurements.
+3. Compare ordinary Python timing with appropriately synchronized GPU timing.
+4. Review the role of warm-up iterations before collecting performance measurements.
+5. Prepare to implement reusable CPU and GPU benchmark functions.
+6. Continue toward Exercise 8E, investigating how batch size affects latency, throughput, and GPU acceleration.
+
+## Session Summary
+
+Completed Exercise 8B of Notebook 02, executing equivalent convolutional operations on CPU and GPU using PyTorch.
+
+Created reproducible synthetic RGB image batches, configured identical convolutional layers across devices, performed forward passes, and examined numerical agreement between the outputs.
+
+Strengthened my understanding of CUDA device management, inference execution, GPU synchronization, and computational validation.
+
+This session established the correctness-validation foundation for the performance benchmarking experiments that follow.
+
+**Current milestone:** Notebook 02 — Exercises 1–7 and 8A–8B completed.
+
+**Next milestone:** Exercise 8C — Understanding CUDA Timing, Synchronization, and Warm-Up.
