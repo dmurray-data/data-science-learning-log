@@ -2507,3 +2507,187 @@ This session established the correctness-validation foundation for the performan
 **Current milestone:** Notebook 02 — Exercises 1–7 and 8A–8B completed.
 
 **Next milestone:** Exercise 8C — Understanding CUDA Timing, Synchronization, and Warm-Up.
+
+# Learning Log — December 17, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `02_convolutions_and_feature_maps.ipynb`  
+**Phase:** 1 — Computer Vision Foundations  
+**Hardware:** NVIDIA DGX Spark  
+**Status:** In Progress — Exercise 8C Completed
+
+## Today's Progress
+
+Continued working on Project 02 of my 12-month data science and machine-learning portfolio development plan.
+
+Completed Exercise 8C of Notebook 02, focusing on CUDA execution timing, GPU synchronization, and warm-up procedures for reliable performance benchmarking.
+
+This session built upon Exercise 8B, where I executed equivalent convolutional operations on the CPU and GPU using PyTorch.
+
+The primary objective was to understand why GPU performance measurements require different considerations from CPU measurements and how to avoid misleading benchmark results.
+
+### 1. Understanding Asynchronous CUDA Execution
+
+Investigated how CUDA operations execute asynchronously relative to the CPU.
+
+- Reviewed how Python submits computational operations to the GPU.
+- Examined the distinction between launching a CUDA operation and completing its execution.
+- Investigated why ordinary Python timing methods can underestimate GPU execution time.
+- Explored how asynchronous execution can affect the accuracy of performance comparisons.
+- Reinforced the importance of understanding hardware execution behavior when benchmarking accelerated workloads.
+
+A key concept was that Python may return control to the application before the GPU completes its queued operations.
+
+Consequently, measuring only the time required to submit an operation does not necessarily represent its actual execution time.
+
+### 2. Understanding CUDA Synchronization
+
+Studied the role of CUDA synchronization in performance measurement.
+
+- Reviewed the purpose of `torch.cuda.synchronize()`.
+- Examined how synchronization ensures that previously queued CUDA operations have completed.
+- Investigated how synchronization can be incorporated into a timing procedure.
+- Compared unsynchronized Python timing with a synchronization-aware approach.
+- Reviewed the distinction between CPU-side wall-clock timing and GPU execution timing.
+
+The synchronization-aware approach follows this structure:
+
+```python
+torch.cuda.synchronize()
+
+start = time.perf_counter()
+
+with torch.inference_mode():
+    output = conv_gpu(images_gpu)
+
+torch.cuda.synchronize()
+
+elapsed = time.perf_counter() - start
+```
+
+This approach measures elapsed wall-clock time while ensuring that the GPU operation has completed before the ending timestamp is recorded.
+
+The measured time includes CPU-side dispatch and synchronization overhead, making it distinct from timing only the execution of GPU operations.
+
+### 3. Understanding GPU Warm-Up Procedures
+
+Investigated why warm-up iterations are important before collecting benchmark measurements.
+
+- Reviewed initialization overhead associated with initial GPU operations.
+- Examined how the first convolution may trigger additional setup or optimized algorithm selection.
+- Discussed why measuring only the first execution can produce unrepresentative results.
+- Explored the use of repeated warm-up iterations before timing.
+- Reviewed how warming up the CPU and GPU helps establish more representative execution conditions.
+
+Used the following general warm-up structure:
+
+```python
+warmup_iterations = 10
+
+with torch.inference_mode():
+
+    for _ in range(warmup_iterations):
+        _ = conv_cpu(images_cpu)
+
+    for _ in range(warmup_iterations):
+        _ = conv_gpu(images_gpu)
+
+torch.cuda.synchronize()
+```
+
+The warm-up process prepares both implementations for subsequent performance measurements.
+
+### 4. Connecting Timing Methodology to Reliable Benchmarking
+
+Reviewed the importance of designing performance experiments that measure comparable operations under controlled conditions.
+
+Important considerations included:
+
+- Using identical convolutional architectures and input data.
+- Excluding initialization overhead from steady-state execution measurements.
+- Synchronizing GPU operations when using CPU-side timers.
+- Repeating measurements to account for execution-time variation.
+- Distinguishing computation time from memory-transfer overhead.
+- Clearly documenting the timing method used.
+
+This reinforced that reliable benchmarking requires more than simply recording execution times.
+
+The methodology must account for how the underlying hardware and software execute the operations being measured.
+
+## Skills Practiced
+
+- Understanding asynchronous CUDA execution
+- Using `torch.cuda.synchronize()`
+- Measuring elapsed time with `time.perf_counter()`
+- Understanding CPU-side versus GPU execution timing
+- Designing GPU synchronization procedures
+- Implementing benchmark warm-up iterations
+- Understanding first-run initialization overhead
+- Using `torch.inference_mode()`
+- Preparing reproducible performance experiments
+- Evaluating potential sources of benchmarking error
+
+## Key Takeaways
+
+CUDA operations are generally asynchronous relative to CPU execution, meaning that Python can continue before queued GPU operations have finished.
+
+Ordinary CPU-side timing without synchronization may measure the submission of GPU operations rather than their full execution.
+
+`torch.cuda.synchronize()` provides a way to ensure queued CUDA operations have completed before measuring the end of an operation.
+
+Warm-up iterations help reduce the influence of initial setup costs on steady-state benchmark measurements.
+
+Accurate GPU benchmarking requires careful timing methodology, repeated measurements, and an understanding of hardware execution behavior.
+
+CPU wall-clock measurements and GPU execution-time measurements are not necessarily identical metrics and should be interpreted accordingly.
+
+Performance comparisons are only meaningful when their methodology and limitations are clearly documented.
+
+## Connection to Previous Work
+
+Exercise 8A introduced GPU acceleration, CUDA availability, and device configuration.
+
+Exercise 8B established that equivalent convolutional operations could execute on CPU and GPU hardware using identical inputs and model parameters.
+
+Today's exercise extended that foundation by introducing the timing considerations necessary to compare their performance meaningfully.
+
+This also connected directly to Project 00, where I conducted CPU-versus-GPU data-processing benchmarks using the NYC Yellow Taxi dataset.
+
+The same principles of reproducibility, repeated measurement, and controlled experimentation apply to benchmarking neural-network operations.
+
+Project 01 also provided experience executing PyTorch models on GPU hardware, making the timing concepts introduced in this exercise relevant to future deep-learning training experiments.
+
+## Relevance to Satellite Image Classification
+
+Understanding CUDA timing and synchronization will be important when evaluating convolutional neural networks trained on the EuroSAT dataset.
+
+Future experiments will involve comparing model architectures, training configurations, inference latency, and computational efficiency.
+
+Reliable timing measurements will help distinguish meaningful performance improvements from differences caused by benchmarking methodology.
+
+These skills will be particularly useful when evaluating custom CNN architectures against more advanced models such as ResNet and EfficientNet.
+
+They also provide a foundation for investigating how batch size and GPU utilization influence the efficiency of satellite image classification workloads.
+
+## Next Steps
+
+1. Begin Exercise 8D: Building Reusable Benchmark Functions.
+2. Implement a CPU benchmarking function using `time.perf_counter()`.
+3. Implement a GPU benchmarking function using CUDA events.
+4. Incorporate warm-up iterations into both functions.
+5. Collect repeated execution-time measurements.
+6. Calculate median latency to reduce sensitivity to outliers.
+7. Compare CPU and GPU timing methodology.
+8. Prepare for Exercise 8E, which will investigate the effect of batch size on latency, throughput, and GPU speedup.
+
+## Session Summary
+
+Completed Exercise 8C of Notebook 02, investigating CUDA timing, synchronization, and warm-up procedures for reliable GPU performance benchmarking.
+
+Strengthened my understanding of asynchronous GPU execution and the challenges involved in accurately measuring convolutional operations.
+
+Established the timing methodology needed to begin developing reusable CPU and GPU benchmarking functions in Exercise 8D.
+
+**Current milestone:** Notebook 02 — Exercises 1–7 and 8A–8C completed.
+
+**Next milestone:** Exercise 8D — Building Reusable CPU and GPU Benchmark Functions.
