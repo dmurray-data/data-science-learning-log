@@ -2691,3 +2691,200 @@ Established the timing methodology needed to begin developing reusable CPU and G
 **Current milestone:** Notebook 02 — Exercises 1–7 and 8A–8C completed.
 
 **Next milestone:** Exercise 8D — Building Reusable CPU and GPU Benchmark Functions.
+
+# Learning Log — December 18, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `02_convolutions_and_feature_maps.ipynb`  
+**Phase:** 1 — Computer Vision Foundations  
+**Hardware:** NVIDIA DGX Spark  
+**Status:** In Progress — Exercise 8D Completed
+
+## Today's Progress
+
+Continued working on Project 02 of my 12-month data science and machine-learning portfolio development plan.
+
+Completed Exercise 8D of Notebook 02, focusing on developing reusable CPU and GPU benchmarking functions for measuring PyTorch convolutional performance.
+
+This session built upon Exercise 8C, which introduced asynchronous CUDA execution, GPU synchronization, timing methodology, and warm-up procedures.
+
+The primary objective was to convert those concepts into reusable Python functions capable of measuring convolutional inference latency consistently across different workloads.
+
+### 1. Developing a Reusable CPU Benchmark Function
+
+Implemented a Python function for measuring convolutional forward-pass execution time on the CPU.
+
+- Defined a reusable `benchmark_cpu()` function accepting a model, input tensor, and number of measurement repetitions.
+- Used `time.perf_counter()` to obtain high-resolution wall-clock timestamps.
+- Incorporated warm-up iterations before collecting timing measurements.
+- Executed forward passes within `torch.inference_mode()` to avoid unnecessary autograd overhead.
+- Recorded individual execution times in a Python list.
+- Converted measurements from seconds to milliseconds.
+- Calculated median execution latency using NumPy.
+
+The function returns a single representative latency measurement in milliseconds.
+
+This approach provides a reusable method for evaluating CPU inference performance without repeatedly implementing timing logic.
+
+### 2. Developing a Reusable GPU Benchmark Function
+
+Implemented a separate function for measuring convolutional execution latency using CUDA events.
+
+- Defined `benchmark_gpu()` with arguments similar to the CPU benchmarking function.
+- Created CUDA timing events using `torch.cuda.Event(enable_timing=True)`.
+- Recorded start and end events around each convolutional forward pass.
+- Used event synchronization to ensure the GPU completed the measured operation.
+- Calculated elapsed time using `start.elapsed_time(end)`.
+- Repeated measurements to collect multiple GPU execution times.
+- Used the median to summarize the results.
+
+CUDA events allowed the experiment to measure GPU execution-stream timing rather than relying exclusively on CPU-side timestamps.
+
+This reinforced the importance of selecting timing methods appropriate to the hardware being evaluated.
+
+### 3. Incorporating Warm-Up Iterations
+
+Integrated warm-up procedures into both benchmark functions.
+
+- Performed multiple forward passes before recording measurements.
+- Reviewed how initial execution overhead can influence benchmark results.
+- Used CUDA synchronization after GPU warm-up.
+- Separated warm-up operations from measured iterations.
+- Reinforced the importance of measuring steady-state performance rather than relying on a single execution.
+
+Warm-up iterations help reduce the influence of initialization costs and other first-run effects, although they do not eliminate all sources of performance variation.
+
+### 4. Using Repeated Measurements and Median Latency
+
+Investigated how repeated measurements can improve the reliability of performance comparisons.
+
+Rather than measuring a convolution operation only once, the benchmark functions collect execution times across multiple repetitions.
+
+The median is calculated as:
+
+\[
+\widetilde{t}=\operatorname{median}(t_1,t_2,\ldots,t_n)
+\]
+
+Where \(t_i\) represents an individual execution-time measurement.
+
+Using the median reduces the influence of occasional unusually slow measurements.
+
+This provides a more robust summary of typical execution latency than relying on a single timing result.
+
+### 5. Executing the First CPU and GPU Benchmark
+
+Used the completed benchmarking functions to compare convolution execution on the CPU and GPU.
+
+- Applied the CPU benchmark function to the previously configured CPU convolutional layer.
+- Applied the GPU benchmark function to the equivalent CUDA convolutional layer.
+- Obtained median execution latencies in milliseconds.
+- Calculated the ratio between CPU and GPU execution times.
+- Reviewed how to interpret relative speedup.
+
+The speedup calculation was:
+
+\[
+\boxed{\text{Speedup}=\frac{T_{\text{CPU}}}{T_{\text{GPU}}}}
+\]
+
+A value greater than 1 indicates a GPU advantage under the measured timing definitions.
+
+A value below 1 indicates that the measured GPU operation took longer than the CPU operation.
+
+An important consideration is that the CPU benchmark measures wall-clock execution latency, while the GPU benchmark uses CUDA events to measure execution-stream time.
+
+These measurements are useful for an introductory performance comparison but do not represent completely identical end-to-end timing boundaries.
+
+The actual benchmark results will serve as a foundation for the larger batch-size experiments in Exercise 8E.
+
+## Skills Practiced
+
+- Developing reusable Python benchmarking functions
+- Measuring CPU execution time with `time.perf_counter()`
+- Using CUDA events for GPU timing
+- Creating `torch.cuda.Event` objects
+- Synchronizing GPU operations
+- Incorporating benchmark warm-up procedures
+- Performing repeated performance measurements
+- Using `torch.inference_mode()`
+- Calculating median execution latency with NumPy
+- Converting timing measurements into milliseconds
+- Calculating relative CPU-to-GPU speedup
+- Designing reusable experimental utilities
+- Evaluating benchmarking methodology and limitations
+
+## Key Takeaways
+
+CPU and GPU execution timing require different considerations because CUDA operations normally execute asynchronously relative to the CPU.
+
+Python's `time.perf_counter()` provides high-resolution wall-clock timing suitable for measuring synchronous CPU operations.
+
+CUDA events provide a way to measure elapsed execution-stream time for GPU operations.
+
+Warm-up iterations help reduce the influence of initial setup overhead on benchmark measurements.
+
+Repeated measurements provide a more reliable representation of performance than a single execution.
+
+Median latency is useful because it reduces sensitivity to unusually slow measurements.
+
+Reusable benchmarking functions make it easier to evaluate multiple workloads consistently and reduce duplicated code.
+
+CPU wall-clock latency and GPU event-based latency have different measurement boundaries, so speedup calculations must be interpreted carefully.
+
+## Connection to Previous Work
+
+Exercise 8C introduced CUDA synchronization, asynchronous execution, and warm-up methodology.
+
+Today's exercise translated those concepts into reusable benchmarking functions.
+
+This work also connects directly to Project 00, where I benchmarked CPU and GPU processing using the NYC Yellow Taxi dataset.
+
+Both projects emphasize controlled experiments, repeated measurements, performance metrics, and reproducible methodology.
+
+Project 01 introduced PyTorch neural-network training and inference on GPU hardware.
+
+The benchmarking functions developed during this session extend those experiences into computer vision and could be adapted for future model inference experiments.
+
+## Relevance to Satellite Image Classification
+
+Reusable benchmarking utilities will be valuable when evaluating CNN architectures for the EuroSAT dataset.
+
+Future experiments may involve comparing custom CNN models, ResNet architectures, EfficientNet models, and other image classification approaches.
+
+In addition to classification accuracy, computational performance will be an important consideration.
+
+The methods developed during this session can support investigations involving:
+
+- Model inference latency.
+- Image processing throughput.
+- Batch-size optimization.
+- CPU versus GPU execution efficiency.
+- Model architecture complexity.
+- Computational resource utilization.
+
+Understanding these performance characteristics will help evaluate tradeoffs between classification accuracy and computational cost.
+
+## Next Steps
+
+1. Begin Exercise 8E: Benchmarking Different Batch Sizes.
+2. Establish a range of batch sizes for the experiment.
+3. Generate equivalent synthetic RGB image batches for CPU and GPU execution.
+4. Apply the reusable benchmarking functions to each batch size.
+5. Record median CPU and GPU execution latency.
+6. Calculate relative speedup for each workload.
+7. Calculate image throughput in images per second.
+8. Store the results in a pandas DataFrame.
+9. Continue to Exercise 8F to visualize performance trends.
+
+## Session Summary
+
+Completed Exercise 8D of Notebook 02, developing reusable CPU and GPU benchmarking functions for measuring convolutional inference performance.
+
+Implemented high-resolution CPU timing, CUDA event-based GPU timing, warm-up procedures, repeated measurements, and median latency calculations.
+
+Strengthened my understanding of experimental design and performance measurement while creating reusable benchmarking utilities for future deep-learning experiments.
+
+**Current milestone:** Notebook 02 — Exercises 1–7 and 8A–8D completed.
+
+**Next milestone:** Exercise 8E — Investigating Batch Size, Convolution Latency, Throughput, and GPU Speedup.
