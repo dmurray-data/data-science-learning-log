@@ -2888,3 +2888,245 @@ Strengthened my understanding of experimental design and performance measurement
 **Current milestone:** Notebook 02 — Exercises 1–7 and 8A–8D completed.
 
 **Next milestone:** Exercise 8E — Investigating Batch Size, Convolution Latency, Throughput, and GPU Speedup.
+
+# Learning Log — December 19, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `02_convolutions_and_feature_maps.ipynb`  
+**Phase:** 1 — Computer Vision Foundations  
+**Hardware:** NVIDIA DGX Spark  
+**Status:** In Progress — Exercise 8E Completed
+
+## Today's Progress
+
+Continued working on Project 02 of my 12-month data science and machine-learning portfolio development plan.
+
+Completed Exercise 8E of Notebook 02, focusing on evaluating CPU and GPU convolutional performance across different batch sizes using PyTorch.
+
+This session built upon Exercise 8D, where I developed reusable CPU and GPU benchmarking functions incorporating warm-up iterations, repeated measurements, and median execution-time calculations.
+
+The primary objective was to investigate how the size of an image batch influences convolutional latency, throughput, and relative CPU-versus-GPU performance.
+
+### 1. Designing the Batch-Size Benchmark
+
+Established an experiment to compare convolutional performance across multiple workloads.
+
+- Selected batch sizes of 1, 8, 16, 32, and 64 images.
+- Used synthetic RGB images with spatial dimensions of 128 × 128 pixels.
+- Maintained a consistent convolutional architecture across experiments.
+- Used three input channels and thirty-two output filters.
+- Configured a 3 × 3 convolution kernel with padding of 1.
+- Used `float32` tensors to maintain consistent numerical precision.
+- Applied the benchmarking functions developed in Exercise 8D.
+
+The batch sizes were:
+
+\[
+N\in\{1,8,16,32,64\}
+\]
+
+The experiment was designed to reveal how execution characteristics change as the amount of work increases.
+
+### 2. Preparing Equivalent CPU and GPU Workloads
+
+Created equivalent convolutional operations for both computing devices.
+
+- Initialized a PyTorch `nn.Conv2d` layer on the CPU.
+- Created a GPU copy using `copy.deepcopy()`.
+- Transferred the copied convolutional layer to CUDA.
+- Generated synthetic image batches using `torch.rand()`.
+- Transferred each batch to the GPU for accelerated processing.
+- Maintained identical input data and convolutional weights for both implementations.
+
+This ensured that differences in performance could be examined without changing the underlying mathematical workload.
+
+### 3. Measuring CPU and GPU Execution Latency
+
+Applied the reusable benchmark functions to each batch size.
+
+- Used `benchmark_cpu()` to measure CPU forward-pass latency.
+- Used `benchmark_gpu()` to measure GPU execution latency with CUDA events.
+- Incorporated warm-up iterations before collecting measurements.
+- Recorded repeated execution times.
+- Calculated median execution latency in milliseconds.
+- Compared the resulting CPU and GPU measurements.
+
+The experiment produced latency measurements for each tested batch size.
+
+These measurements will support further investigation into how convolutional workloads scale across different computing architectures.
+
+An important methodological consideration is that the CPU benchmark measures host-side wall-clock latency, while the CUDA-event benchmark measures GPU execution-stream elapsed time.
+
+These metrics are useful for studying performance trends but should not be interpreted as identical end-to-end application latency measurements.
+
+### 4. Calculating Relative GPU Speedup
+
+Calculated the ratio between CPU and GPU execution times for each workload.
+
+The speedup formula was:
+
+\[
+\boxed{\text{Speedup}=\frac{T_{\text{CPU}}}{T_{\text{GPU}}}}
+\]
+
+Where:
+
+- \(T_{\text{CPU}}\) represents measured CPU latency.
+- \(T_{\text{GPU}}\) represents measured GPU latency.
+
+A speedup greater than 1 indicates that the measured CPU execution time was longer than the GPU execution time.
+
+A value below 1 indicates the opposite.
+
+This calculation provided a standardized metric for comparing relative performance across different batch sizes.
+
+The actual speedup values remain recorded in the notebook's experimental results rather than being assumed in this learning log.
+
+### 5. Calculating Image Processing Throughput
+
+Calculated the number of images processed per second for both the CPU and GPU.
+
+Throughput was defined as:
+
+\[
+\boxed{\text{Throughput}=\frac{\text{Batch Size}}{\text{Execution Time in Seconds}}}
+\]
+
+Using latency measured in milliseconds:
+
+\[
+\text{Throughput}=\frac{1000N}{T_{\text{ms}}}
+\]
+
+Where \(N\) represents the batch size.
+
+This introduced an important distinction between two performance metrics:
+
+**Latency:** The time required to process a batch of images.
+
+**Throughput:** The number of images processed per second.
+
+A larger batch may take more total time to process while achieving higher throughput.
+
+Understanding this distinction will be particularly important when selecting batch sizes for future CNN training and inference experiments.
+
+### 6. Organizing Benchmark Results with pandas
+
+Collected the benchmark measurements and derived metrics in a structured format.
+
+- Created a list to store the results of each experiment.
+- Recorded the tested batch size.
+- Stored median CPU and GPU latency.
+- Calculated and recorded relative speedup.
+- Calculated CPU image throughput.
+- Calculated GPU image throughput.
+- Converted the collected results into a pandas DataFrame.
+- Displayed the results for comparison.
+
+The resulting DataFrame contained the following columns:
+
+| Column | Description |
+|---|---|
+| `batch_size` | Number of images processed |
+| `cpu_ms` | Median CPU execution time |
+| `gpu_ms` | Median GPU execution time |
+| `speedup` | CPU-to-GPU latency ratio |
+| `cpu_images_sec` | CPU image throughput |
+| `gpu_images_sec` | GPU image throughput |
+
+This created a structured experimental dataset for the visualization and interpretation tasks in Exercise 8F.
+
+## Skills Practiced
+
+- Designing controlled benchmarking experiments
+- Investigating workload scaling
+- Generating synthetic PyTorch image batches
+- Configuring equivalent CPU and GPU models
+- Reusing Python benchmarking functions
+- Measuring convolutional inference latency
+- Calculating median execution times
+- Calculating relative GPU speedup
+- Computing image-processing throughput
+- Understanding latency-versus-throughput tradeoffs
+- Collecting experimental results in Python dictionaries
+- Building pandas DataFrames
+- Organizing performance measurements for visualization
+- Evaluating benchmarking limitations
+
+## Key Takeaways
+
+Batch size is an important factor influencing convolutional performance.
+
+Increasing batch size increases the total computational workload but may also allow GPUs to utilize their parallel processing capabilities more effectively.
+
+Latency and throughput measure different aspects of system performance and must be interpreted separately.
+
+A larger batch can produce greater image throughput even when its total execution latency is higher.
+
+Relative speedup provides a convenient way to compare measured CPU and GPU execution times, but its interpretation depends on the timing methodology.
+
+Controlling model architecture, input data, numerical precision, and measurement procedures is essential for meaningful hardware comparisons.
+
+Collecting benchmark results in a pandas DataFrame makes it easier to analyze performance trends and produce reproducible visualizations.
+
+Actual performance characteristics must be established experimentally rather than assumed from hardware specifications.
+
+## Connection to Previous Work
+
+Exercise 8D introduced reusable CPU and GPU benchmarking functions.
+
+Today's exercise applied those functions across multiple workload configurations, transforming individual timing measurements into a structured performance experiment.
+
+This work connects directly to Project 00, where I benchmarked CPU and GPU data-processing operations using the NYC Yellow Taxi dataset.
+
+Both projects involve computational performance measurement, experimental reproducibility, and the interpretation of hardware acceleration.
+
+Project 01 also introduced GPU-based neural-network training with PyTorch.
+
+The performance measurements developed in Exercise 8E extend those experiences into convolutional neural networks and computer vision.
+
+The experiment also reinforces statistical concepts involving repeated measurements, median values, and comparative analysis.
+
+## Relevance to Satellite Image Classification
+
+Batch-size selection will be important when developing and training CNN architectures for the EuroSAT dataset.
+
+Different batch sizes can influence GPU utilization, training throughput, memory requirements, and model optimization behavior.
+
+Understanding these relationships will help guide future decisions about model training configuration.
+
+The benchmarking methods developed during this exercise can also support comparisons between different model architectures.
+
+For example, a custom CNN, ResNet18, and EfficientNet-B0 may achieve different combinations of classification accuracy, inference latency, throughput, and computational cost.
+
+Evaluating these tradeoffs will help determine which architectures are most appropriate for the satellite image classification project.
+
+The experiment also provides a foundation for more advanced performance analysis, including GPU memory profiling and end-to-end inference benchmarking.
+
+## Next Steps
+
+1. Begin Exercise 8F: Visualizing Benchmark Results.
+2. Plot CPU and GPU execution latency across the tested batch sizes.
+3. Create a throughput comparison showing images processed per second.
+4. Visualize relative GPU speedup using a bar chart.
+5. Examine how latency and throughput change as workload size increases.
+6. Identify batch sizes associated with the greatest measured GPU advantage.
+7. Document observations and methodological limitations.
+8. Continue to Exercise 8G: Final Experiment and Interpretation.
+
+## Session Summary
+
+Completed Exercise 8E of Notebook 02, conducting a structured CPU-versus-GPU convolution benchmark across multiple batch sizes on the NVIDIA DGX Spark.
+
+Used reusable PyTorch benchmarking functions to collect execution latency measurements, calculate relative speedup, and determine image-processing throughput.
+
+Organized the results in a pandas DataFrame to support visualization and interpretation.
+
+Strengthened my understanding of workload scaling, hardware acceleration, experimental methodology, and latency-versus-throughput tradeoffs.
+
+This session marked the transition from developing benchmarking utilities to using them in a controlled performance experiment.
+
+**Current milestone:** Notebook 02 — Exercises 1–7 and 8A–8E completed.
+
+**Next milestone:** Exercise 8F — Performance Visualization and Interpretation.
+
