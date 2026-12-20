@@ -3130,3 +3130,252 @@ This session marked the transition from developing benchmarking utilities to usi
 
 **Next milestone:** Exercise 8F — Performance Visualization and Interpretation.
 
+
+# Learning Log — December 20, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `02_convolutions_and_feature_maps.ipynb`  
+**Phase:** 1 — Computer Vision Foundations  
+**Hardware:** NVIDIA DGX Spark  
+**Status:** Notebook 02 Completed
+
+## Today's Progress
+
+Continued working on Project 02 of my 12-month data science and machine-learning portfolio development plan.
+
+Completed Exercises 8F and 8G of Notebook 02, focusing on visualizing CPU-versus-GPU convolution performance, interpreting benchmark results, and documenting experimental conclusions.
+
+With these exercises completed, I have finished all eight major exercises in Notebook 02, covering convolution mathematics, filter operations, feature maps, multichannel convolution, and GPU performance benchmarking.
+
+This session marked the completion of an important foundational stage in the satellite image classification project.
+
+### 1. Exercise 8F — Visualizing CPU and GPU Execution Latency
+
+Created a Matplotlib visualization comparing CPU and GPU convolutional execution latency across different batch sizes.
+
+- Used the benchmarking DataFrame generated during Exercise 8E.
+- Plotted median CPU execution latency against batch size.
+- Plotted median GPU execution latency against batch size.
+- Used separate lines and markers to distinguish the two computing devices.
+- Added axis labels, a chart title, a legend, and grid lines.
+- Examined how execution time changed as the number of images increased.
+
+The benchmark included batch sizes of:
+
+\[
+N\in\{1,8,16,32,64\}
+\]
+
+This visualization provided a way to examine how convolutional execution time scales with increasing workloads.
+
+It also reinforced the importance of interpreting performance trends rather than relying solely on individual measurements.
+
+### 2. Visualizing Image Processing Throughput
+
+Created a second visualization comparing CPU and GPU image-processing throughput.
+
+- Plotted images processed per second against batch size.
+- Compared throughput across both computing devices.
+- Examined the relationship between batch size and computational efficiency.
+- Reviewed the distinction between total batch latency and image-processing throughput.
+- Considered how larger workloads can influence GPU utilization.
+
+Throughput was calculated using:
+
+\[
+\boxed{\text{Throughput}=\frac{\text{Batch Size}}{\text{Execution Time in Seconds}}}
+\]
+
+This reinforced an important performance concept: a larger batch may require more total execution time while providing higher throughput.
+
+Understanding this distinction will be useful when selecting batch sizes for CNN training and inference.
+
+### 3. Visualizing Relative GPU Speedup
+
+Created a bar chart showing the measured relative speedup of GPU convolution compared with CPU convolution.
+
+- Used the speedup calculations from Exercise 8E.
+- Plotted relative speedup for each tested batch size.
+- Added a reference line at a speedup of 1.
+- Examined how relative performance changed across workloads.
+- Reviewed the interpretation of CPU-to-GPU timing ratios.
+
+The speedup calculation was:
+
+\[
+\boxed{\text{Speedup}=\frac{T_{\text{CPU}}}{T_{\text{GPU}}}}
+\]
+
+Values greater than 1 indicate a measured GPU advantage under the benchmark's timing definitions.
+
+Values below 1 indicate that the CPU measurement was faster.
+
+The visualization made it easier to compare relative performance across different batch sizes.
+
+### 4. Exercise 8G — Interpreting Benchmark Results
+
+Completed the final analysis exercise by reviewing the benchmark results and considering the factors influencing computational performance.
+
+The analysis addressed several research questions:
+
+- Which batch size produced the greatest measured GPU speedup?
+- How did GPU throughput change as batch size increased?
+- How did CPU and GPU latency compare for smaller workloads?
+- Did execution time increase proportionally with batch size?
+- Why can larger batches improve throughput without reducing total latency?
+- What methodological limitations could influence the interpretation of the results?
+
+This exercise emphasized the importance of explaining observed performance behavior rather than simply identifying the faster computing device.
+
+It also reinforced that GPU acceleration depends on workload characteristics, available parallelism, software implementation, and measurement methodology.
+
+### 5. Reviewing Benchmarking Methodology and Limitations
+
+Reviewed the experimental design used throughout Exercise 8.
+
+Important considerations included:
+
+- Using equivalent convolutional architectures on CPU and GPU.
+- Maintaining consistent numerical precision.
+- Using warm-up iterations before timed measurements.
+- Collecting repeated measurements.
+- Using median latency to reduce sensitivity to outliers.
+- Accounting for asynchronous CUDA execution.
+- Understanding the distinction between host-side wall-clock timing and CUDA-event timing.
+- Recognizing that the main benchmark excluded host-to-device and device-to-host transfer time.
+
+These considerations are important when evaluating whether measured performance differences reflect meaningful computational advantages.
+
+The exercise also highlighted the distinction between benchmarking an individual convolutional operation and measuring the performance of a complete machine-learning application.
+
+### 6. Recording Benchmark Results
+
+Prepared the benchmark results for continued analysis and future reference.
+
+The benchmarking DataFrame contained measurements for:
+
+- Batch size.
+- CPU execution latency.
+- GPU execution latency.
+- Relative speedup.
+- CPU image throughput.
+- GPU image throughput.
+
+The Exercise 8 workflow also included saving these measurements to a CSV file in the project's `results/metrics/` directory.
+
+Preserving experimental measurements alongside the notebook supports reproducibility and allows future comparisons with other GPU workloads and CNN architectures.
+
+### 7. Completing Notebook 02
+
+Finished the final exercises in `02_convolutions_and_feature_maps.ipynb`.
+
+The notebook covered the progression from manually implementing convolution operations to using optimized PyTorch convolutional layers and evaluating their performance on GPU hardware.
+
+The completed topics included:
+
+1. Mathematical foundations of convolution.
+2. Manual convolution using NumPy.
+3. Reusable convolution implementations.
+4. Image filtering and edge detection.
+5. Stride and padding.
+6. PyTorch convolutional layers.
+7. Feature map visualization and ReLU activation.
+8. Multiple convolutional filters.
+9. Multichannel RGB convolution.
+10. Convolutional parameter counts.
+11. Manual numerical verification.
+12. CPU and GPU convolution execution.
+13. CUDA timing and synchronization.
+14. Reusable benchmarking functions.
+15. Batch-size performance experiments.
+16. Performance visualization and interpretation.
+
+Completing Notebook 02 established the mathematical, programming, and computational foundation required for the next stage of Project 02.
+
+## Skills Practiced
+
+- Visualizing benchmark results with Matplotlib
+- Creating CPU-versus-GPU latency plots
+- Comparing image-processing throughput
+- Visualizing relative GPU speedup
+- Interpreting performance scaling
+- Analyzing latency and throughput tradeoffs
+- Evaluating benchmarking methodology
+- Identifying limitations in performance experiments
+- Working with pandas DataFrames
+- Documenting experimental findings
+- Organizing reproducible benchmark results
+- Drawing conclusions from computational experiments
+- Reviewing convolutional neural-network fundamentals
+
+## Key Takeaways
+
+Performance visualization makes it easier to identify relationships between workload size, execution latency, and throughput.
+
+Latency and throughput are different metrics and should be considered together when evaluating computational efficiency.
+
+GPU acceleration is workload-dependent, and larger workloads can provide more opportunities for parallel execution.
+
+A performance speedup ratio is meaningful only when the measurement methodology and timing boundaries are clearly understood.
+
+Repeated measurements, warm-up procedures, and appropriate CUDA timing methods are essential for reliable GPU benchmarking.
+
+Convolutional neural networks combine local spatial information through learned filters, producing feature maps that subsequent layers can use to identify increasingly complex patterns.
+
+The mathematical concepts developed through manual convolution experiments directly support understanding the operations performed by PyTorch's optimized convolutional layers.
+
+Understanding both the mathematics of convolution and its computational performance provides a stronger foundation for designing and evaluating CNN architectures.
+
+## Connection to Previous Work
+
+Notebook 01 introduced image representation, RGB channels, tensor operations, normalization, and GPU processing.
+
+Notebook 02 extended that foundation by exploring the mathematics and implementation of convolutional neural networks.
+
+The GPU benchmarking experiments also connected directly to Project 00, where I compared CPU and GPU performance using the NYC Yellow Taxi dataset.
+
+Project 01 introduced PyTorch neural-network training, model architecture design, and GPU-based deep learning.
+
+Notebook 02 brought these experiences together by combining mathematical understanding, PyTorch implementation, performance benchmarking, and experimental analysis within a computer-vision context.
+
+The completed notebook represents a transition from studying individual operations to preparing for the development of complete image classification models.
+
+## Relevance to Satellite Image Classification
+
+The knowledge developed in Notebook 02 will be essential for implementing CNN architectures capable of classifying EuroSAT satellite imagery.
+
+Convolutional layers will form the foundation of the custom CNN baseline developed later in Project 02.
+
+Understanding feature maps, channel interactions, kernel dimensions, stride, padding, and model parameter counts will help guide architectural decisions.
+
+The benchmarking methods developed during Exercise 8 will also support evaluation of model inference performance and computational efficiency.
+
+As the project progresses, these concepts will be applied to real satellite images containing visual patterns associated with vegetation, agricultural fields, waterways, transportation networks, and urban development.
+
+The ability to evaluate both classification accuracy and computational performance will become especially valuable when comparing the custom CNN against more advanced pretrained architectures.
+
+## Next Steps
+
+1. Begin Notebook 03: EuroSAT Dataset Exploration.
+2. Obtain and inspect the EuroSAT RGB dataset.
+3. Examine the dataset directory structure and class labels.
+4. Investigate the number of images in each land-use category.
+5. Visualize representative satellite images from different classes.
+6. Examine image dimensions, color channels, and pixel distributions.
+7. Investigate appropriate dataset normalization and preprocessing procedures.
+8. Develop a reproducible training, validation, and testing split.
+9. Prepare for building the first CNN classification baseline.
+
+## Session Summary
+
+Completed Exercises 8F and 8G of Notebook 02, visualizing CPU and GPU convolutional performance, examining workload scaling, and reviewing experimental methodology.
+
+Developed experience interpreting execution latency, image-processing throughput, and relative GPU speedup across different batch sizes.
+
+Successfully completed all eight major exercises of Notebook 02, establishing a foundation in convolution mathematics, PyTorch image processing, multichannel feature extraction, and GPU performance benchmarking.
+
+This milestone concludes the convolutional foundations notebook and prepares the project for its next phase: exploratory analysis of real satellite imagery.
+
+**Current milestone:** Notebook 02 — Convolutions and Feature Maps Completed.
+
+**Next milestone:** Notebook 03 — EuroSAT Dataset Exploration.
