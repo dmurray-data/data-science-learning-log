@@ -3609,3 +3609,246 @@ This session marked the transition from studying convolutional neural networks u
 **Current milestone:** Notebook 03 — Exercises 3A through 3D completed.
 
 **Next milestone:** Exercise 3E — Pixel and Channel Statistics.
+
+# Learning Log — December 21, 2026 (Additional Session)
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `03_eurosat_dataset_exploration.ipynb`  
+**Phase:** 2 — Dataset Exploration and Preparation  
+**Hardware:** NVIDIA DGX Spark  
+**Status:** In Progress — Exercise 3E Completed
+
+## Today's Progress
+
+Continued working on Project 02 of my 12-month data science and machine-learning portfolio development plan.
+
+Completed Exercise 3E of Notebook 03, focusing on quantitative analysis of pixel intensities, RGB channel distributions, image brightness, and intensity variation within the EuroSAT satellite image dataset.
+
+This session built upon Exercises 3A–3D, which established the dataset environment, explored class frequencies, and investigated the visual characteristics of EuroSAT's ten land-use categories.
+
+The primary objective was to move beyond visual inspection and develop a statistical understanding of image characteristics that may influence convolutional neural network training and preprocessing.
+
+### 1. Analyzing Individual Image Statistics
+
+Examined the numerical properties of individual EuroSAT RGB images.
+
+- Converted satellite imagery from PIL images to NumPy arrays.
+- Scaled 8-bit pixel values into the range from 0 to 1.
+- Investigated image dimensions and RGB channel organization.
+- Calculated channel-level means and standard deviations.
+- Examined minimum and maximum pixel intensities.
+- Reviewed how image statistics describe color distributions and intensity variation.
+
+For each RGB channel, the mean was calculated using:
+
+\[
+\mu=\frac{1}{N}\sum_{i=1}^{N}x_i
+\]
+
+The population standard deviation was calculated using:
+
+\[
+\sigma=\sqrt{\frac{1}{N}\sum_{i=1}^{N}(x_i-\mu)^2}
+\]
+
+This reinforced the application of descriptive statistics to multidimensional image data.
+
+### 2. Visualizing RGB Intensity Distributions
+
+Investigated the distributions of pixel intensities within individual RGB channels.
+
+- Created channel-specific intensity histograms.
+- Compared the distributions of red, green, and blue pixel values.
+- Examined differences in channel intensity and variability.
+- Reviewed how pixel-intensity distributions influence the appearance of satellite imagery.
+- Considered the limitations of histograms, which describe intensity frequencies without preserving spatial information.
+
+This demonstrated that images can have similar overall color distributions while containing very different spatial patterns.
+
+### 3. Estimating Dataset-Level RGB Statistics
+
+Used reproducible sampling to investigate the statistical characteristics of the EuroSAT dataset.
+
+- Selected a class-balanced exploratory sample of 2,000 images.
+- Used 200 images from each of the ten categories.
+- Accumulated channel sums and squared sums.
+- Calculated aggregate RGB means and standard deviations.
+- Used NumPy and pandas to organize statistical results.
+- Distinguished exploratory dataset statistics from training-specific normalization parameters.
+
+This experiment provided estimates of RGB intensity characteristics across the sampled satellite imagery.
+
+An important methodological consideration was that the class-balanced sample does not reproduce the original dataset's class proportions exactly.
+
+The resulting statistics are therefore useful for exploratory analysis but should not automatically be adopted as final model normalization parameters.
+
+### 4. Comparing RGB Intensities Across Land-Use Classes
+
+Created a grouped bar chart comparing mean red, green, and blue pixel intensities across all ten EuroSAT categories.
+
+The visualization revealed several notable patterns.
+
+**Industrial**
+
+Industrial images exhibited high average RGB intensities, with the blue channel having the highest mean among the three channels.
+
+**AnnualCrop**
+
+AnnualCrop images exhibited relatively high RGB intensities, with the red channel slightly exceeding green and blue.
+
+**Forest**
+
+Forest images showed comparatively low RGB intensities, particularly in the red channel.
+
+**PermanentCrop**
+
+PermanentCrop exhibited relatively high and closely grouped RGB channel means.
+
+**River and SeaLake**
+
+Both categories exhibited lower red-channel intensity relative to their blue-channel intensity.
+
+Several categories also showed overlapping RGB statistics, suggesting that mean color intensity alone may not provide sufficient information for reliable classification.
+
+### 5. Analyzing Image-Level Brightness
+
+Created box plots comparing average image intensity across EuroSAT classes.
+
+The analysis revealed that Industrial and AnnualCrop had among the highest central image-intensity values.
+
+Forest and SeaLake exhibited comparatively low overall image brightness.
+
+The box plots also highlighted differences in within-class variation.
+
+AnnualCrop showed a broad range of image brightness values, while PermanentCrop and Industrial also exhibited considerable variability.
+
+Forest displayed a comparatively narrow brightness distribution.
+
+These observations demonstrated that images within the same land-use category may differ in illumination, surface characteristics, and overall intensity.
+
+The substantial overlap between several class distributions reinforced that brightness alone is unlikely to distinguish all ten categories.
+
+### 6. Analyzing Image Intensity Variation
+
+Created box plots comparing image-level pixel-intensity standard deviations across the ten classes.
+
+Industrial exhibited the highest median intensity variation, approximately 0.16, based on the visualization.
+
+AnnualCrop also exhibited relatively high intensity variation, with a median near 0.12.
+
+Forest and HerbaceousVegetation displayed comparatively low median intensity variation.
+
+Industrial images showed a relatively broad distribution of pixel-intensity variability, potentially reflecting differences among buildings, pavement, shadows, and surrounding vegetation.
+
+These observations were interpreted cautiously because image-wide pixel standard deviation measures the variation in pixel values rather than the spatial arrangement of image features.
+
+A higher standard deviation does not necessarily indicate greater visual or geometric complexity.
+
+### 7. Documenting Statistical Observations
+
+Completed a structured observation table documenting the major findings from the statistical analysis.
+
+The observations addressed:
+
+- RGB channel intensity differences.
+- Class-level brightness comparisons.
+- Within-class brightness variation.
+- Differences in image-level pixel variability.
+- Overlapping statistical characteristics across categories.
+- Potential implications for CNN feature extraction.
+- Limitations of descriptive image statistics.
+- Considerations for image normalization and preprocessing.
+
+This provided a documented connection between exploratory findings and future model-development decisions.
+
+## Skills Practiced
+
+- Quantitative exploratory image analysis
+- Working with RGB image arrays
+- Scaling pixel intensities to the range from 0 to 1
+- Calculating means and standard deviations
+- Creating channel-level intensity histograms
+- Reproducible stratified sampling for EDA
+- Aggregating numerical statistics across images
+- Using NumPy for efficient multidimensional calculations
+- Organizing results with pandas
+- Grouping observations by land-use category
+- Creating grouped bar charts
+- Interpreting box plots
+- Comparing image brightness distributions
+- Investigating within-class statistical variation
+- Documenting research findings
+- Identifying preprocessing considerations and potential data leakage
+
+## Key Takeaways
+
+Satellite images can be analyzed statistically by treating their RGB channels as numerical arrays.
+
+Mean pixel intensity provides a simple measure of average channel brightness, while standard deviation describes variation in pixel values.
+
+EuroSAT classes exhibit measurable differences in their RGB intensity distributions.
+
+Industrial and AnnualCrop images tend to exhibit relatively high average intensities, while Forest and SeaLake images are generally darker.
+
+Industrial images exhibit comparatively high pixel-intensity variation, while Forest images are more consistent in their overall intensity distributions.
+
+Several classes contain overlapping brightness and color distributions, demonstrating that image-level statistics alone cannot fully describe the visual characteristics necessary for classification.
+
+Convolutional neural networks can learn spatial relationships, textures, boundaries, and geometric patterns that are not captured by simple statistical summaries.
+
+Exploratory statistics are useful for understanding the dataset, but normalization parameters must be estimated using training data only to avoid information leakage.
+
+## Connection to Previous Work
+
+Exercise 3C investigated class frequencies, class imbalance, and descriptive statistics associated with dataset labels.
+
+Exercise 3D explored representative images, RGB channel appearances, and potentially confusing land-use categories.
+
+Today's exercise expanded that analysis by quantifying the statistical characteristics of pixel intensities and comparing those measurements across classes.
+
+This also reinforced concepts developed in previous statistics and exploratory data analysis projects involving means, standard deviations, grouped summaries, and distribution visualization.
+
+Notebook 02 introduced convolutional feature extraction and multichannel image processing.
+
+The statistical differences investigated today provide additional context for understanding the information available to convolutional filters when processing RGB satellite imagery.
+
+## Relevance to Satellite Image Classification
+
+The findings from Exercise 3E will inform future preprocessing and CNN development.
+
+Differences in channel distributions suggest that channel-wise normalization may be useful when preparing image tensors for neural-network training.
+
+The overlap among brightness distributions reinforces the importance of learning spatial characteristics rather than relying exclusively on image-level color statistics.
+
+Understanding within-class variability is also important for evaluating model generalization.
+
+Future experiments will investigate whether the CNN can distinguish categories that exhibit similar RGB statistics but different geometric structures.
+
+The statistical analysis also establishes a foundation for more advanced remote-sensing applications, including the eventual investigation of multispectral imagery.
+
+## Next Steps
+
+1. Begin Exercise 3F: Normalization and Preprocessing.
+2. Review the difference between pixel scaling and channel-wise standardization.
+3. Investigate PyTorch image transformations.
+4. Explore normalization using RGB channel means and standard deviations.
+5. Compare image tensors before and after normalization.
+6. Investigate appropriate data augmentation techniques.
+7. Prepare a reproducible preprocessing pipeline.
+8. Establish final training-set normalization parameters after creating dataset splits in Exercise 3G.
+
+## Session Summary
+
+Completed Exercise 3E of Notebook 03, performing statistical analysis of EuroSAT pixel-intensity distributions and RGB channel characteristics.
+
+Estimated dataset-level statistics using reproducible sampling, visualized class-level RGB means, investigated brightness and intensity variation, and documented findings relevant to future CNN preprocessing.
+
+The analysis demonstrated that EuroSAT land-use categories exhibit measurable statistical differences while also sharing overlapping image characteristics.
+
+Strengthened practical skills in statistical image analysis, exploratory visualization, numerical aggregation, and research interpretation.
+
+This session advanced Project 02 from visual exploratory analysis toward quantitative dataset characterization and preprocessing preparation.
+
+**Current milestone:** Notebook 03 — Exercises 3A through 3E completed.
+
+**Next milestone:** Exercise 3F — Image Normalization and Preprocessing.
