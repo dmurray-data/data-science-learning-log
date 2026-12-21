@@ -3852,3 +3852,294 @@ This session advanced Project 02 from visual exploratory analysis toward quantit
 **Current milestone:** Notebook 03 — Exercises 3A through 3E completed.
 
 **Next milestone:** Exercise 3F — Image Normalization and Preprocessing.
+
+# Learning Log — December 21, 2026 (Additional Session)
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `03_eurosat_dataset_exploration.ipynb`  
+**Phase:** 2 — Dataset Exploration and Preparation  
+**Hardware:** NVIDIA DGX Spark  
+**Status:** In Progress — Exercise 3F Completed
+
+## Today's Progress
+
+Continued working on Project 02 of my 12-month data science and machine-learning portfolio development plan.
+
+Completed Exercise 3F of Notebook 03, focusing on image normalization, preprocessing transformations, and data augmentation for the EuroSAT RGB satellite image dataset.
+
+This session built upon Exercise 3E, where I investigated RGB channel distributions, pixel-intensity statistics, image brightness, and variation across land-use classes.
+
+The primary objective was to understand how image preprocessing changes the numerical representation of satellite imagery and to develop reusable transformation pipelines for future CNN training and evaluation.
+
+### 1. Understanding Pixel Scaling and Standardization
+
+Reviewed the distinction between scaling raw pixel intensities and standardizing RGB channels.
+
+- Examined how 8-bit RGB pixel values are represented in the interval from 0 to 255.
+- Used `transforms.ToTensor()` to convert PIL images into floating-point PyTorch tensors.
+- Reviewed how pixel scaling converts intensity values into the range from 0 to 1.
+- Investigated channel-wise standardization using means and standard deviations.
+- Examined why standardized pixel values can be negative or greater than 1.
+
+The pixel-scaling formula is:
+
+\[
+x_{\text{scaled}}=\frac{x_{\text{raw}}}{255}
+\]
+
+Channel-wise standardization follows:
+
+\[
+z_c=\frac{x_c-\mu_c}{\sigma_c}
+\]
+
+Where \(\mu_c\) and \(\sigma_c\) represent the mean and standard deviation associated with a particular RGB channel.
+
+This reinforced that scaling and standardization serve different purposes.
+
+### 2. Applying Channel-Wise Normalization
+
+Used PyTorch's `transforms.Normalize()` to standardize a EuroSAT image.
+
+- Retrieved exploratory RGB means and standard deviations calculated during Exercise 3E.
+- Constructed a channel-wise normalization transform.
+- Applied the transformation to a scaled image tensor.
+- Inspected the resulting tensor dimensions and numerical ranges.
+- Compared channel means and standard deviations before and after normalization.
+
+The experiment demonstrated that normalization changes pixel values without changing the image's spatial dimensions.
+
+An RGB image tensor retained the shape:
+
+\[
+\boxed{(3,64,64)}
+\]
+
+An important observation was that a single image does not necessarily have a mean of zero and a standard deviation of one after applying dataset-level normalization parameters.
+
+The normalized distribution depends on the statistics used and the characteristics of the individual image.
+
+### 3. Visualizing and Reversing Normalization
+
+Investigated how normalized image tensors should be handled when creating visualizations.
+
+- Compared original scaled images with standardized tensors.
+- Examined why directly displaying standardized RGB values may produce misleading visual results.
+- Reviewed how clipping standardized values affects the displayed image.
+- Implemented the inverse of channel-wise standardization.
+- Reconstructed displayable RGB values from normalized tensors.
+- Verified the reconstruction using `torch.allclose()`.
+
+The inverse normalization formula is:
+
+\[
+\boxed{x_c=z_c\sigma_c+\mu_c}
+\]
+
+This demonstrated how standardized tensors can be converted back into their original numerical scale for visualization.
+
+The technique will be useful later when examining model predictions, misclassified images, and augmented training samples.
+
+### 4. Understanding Data Augmentation
+
+Investigated how data augmentation can introduce variation into training images while preserving their class labels.
+
+Reviewed the purpose of augmentation in improving model generalization and reducing reliance on specific image orientations or appearances.
+
+The exercise introduced several techniques:
+
+- Random horizontal flipping.
+- Random vertical flipping.
+- Rotations by multiples of 90 degrees.
+- Mild brightness adjustments.
+- Contrast adjustments.
+- Saturation adjustments.
+- Small hue adjustments.
+
+Discussed why geometric augmentations are often appropriate for land-use classification, where the orientation of a landscape generally does not determine its category.
+
+Also reviewed why some transformations may be unsuitable for particular remote-sensing applications, especially when geographic orientation or calibrated spectral information must be preserved.
+
+### 5. Implementing Geometric Augmentation
+
+Created a reusable geometric augmentation pipeline using torchvision.
+
+- Used `transforms.RandomHorizontalFlip()` to introduce horizontal orientation variation.
+- Used `transforms.RandomVerticalFlip()` for vertical flipping.
+- Implemented a custom transformation for rotations by multiples of 90 degrees.
+- Combined transformations using `transforms.Compose()`.
+- Applied the pipeline repeatedly to an individual EuroSAT image.
+- Visualized multiple augmented versions of the same source image.
+
+This experiment demonstrated how stochastic transformations can generate different training examples from an existing image.
+
+The transformations preserved the original 64 × 64 spatial dimensions.
+
+### 6. Exploring Color Augmentation
+
+Investigated the use of `transforms.ColorJitter()` for modifying image appearance.
+
+- Applied controlled brightness adjustments.
+- Experimented with contrast variation.
+- Introduced mild saturation changes.
+- Investigated small hue adjustments.
+- Generated and visualized multiple altered versions of the same satellite image.
+
+The experiment demonstrated how color augmentation changes pixel intensities while preserving the image's general spatial structure.
+
+An important limitation is that color jitter is not necessarily a physically accurate simulation of atmospheric conditions or satellite sensor behavior.
+
+Consequently, augmentation choices will need to be evaluated experimentally when training the CNN.
+
+### 7. Building Training and Evaluation Pipelines
+
+Created separate preprocessing pipelines for training and evaluation.
+
+The training pipeline included stochastic geometric augmentation, tensor conversion, and channel-wise normalization.
+
+The evaluation pipeline included deterministic tensor conversion and normalization without random augmentation.
+
+This distinction is important because evaluation results should reflect consistent processing of validation and test images.
+
+Used `transforms.Compose()` to organize transformations into reusable sequences.
+
+### 8. Developing a Reusable Transformation Function
+
+Implemented a `build_transforms()` function that accepts RGB means and standard deviations and returns training and evaluation pipelines.
+
+- Defined a reusable function interface.
+- Added checks for the expected number of RGB channel statistics.
+- Verified that standard deviations were positive.
+- Constructed training transformations with augmentation.
+- Constructed deterministic evaluation transformations.
+- Tested the resulting pipelines on EuroSAT images.
+- Verified the output tensor dimensions.
+
+This established a preprocessing utility that can be reused after calculating the correct training-set normalization parameters.
+
+### 9. Understanding Data Leakage Prevention
+
+Reviewed an important methodological distinction between exploratory statistics and model-training preprocessing parameters.
+
+The RGB statistics calculated in Exercise 3E were obtained from an exploratory sample containing images drawn from the dataset before partitioning.
+
+Those statistics were appropriate for demonstrating normalization but should not be used as the final normalization parameters for training and evaluation.
+
+The correct workflow will be:
+
+1. Create reproducible training, validation, and test partitions.
+2. Calculate RGB means and standard deviations using training images only.
+3. Construct preprocessing pipelines using those training-derived statistics.
+4. Apply the same normalization parameters to all three partitions.
+5. Restrict stochastic data augmentation to the training pipeline.
+
+This approach prevents validation and test data from influencing the fitted preprocessing parameters.
+
+### 10. Comparing Preprocessing Outcomes
+
+Completed a final experiment comparing scaled, normalized, and augmented image representations.
+
+- Generated a scaled image tensor.
+- Applied channel-wise normalization.
+- Applied stochastic augmentation and normalization.
+- Reconstructed normalized images for visualization.
+- Compared the resulting image appearances.
+- Reviewed the relationship between numerical preprocessing and image visualization.
+
+Used the previously established `SAVE_OUTPUTS` approach to control whether generated figures were written to disk.
+
+This provided a practical method for experimenting without unnecessarily overwriting saved results.
+
+## Skills Practiced
+
+- RGB pixel scaling
+- Channel-wise standardization
+- PyTorch `transforms.ToTensor()`
+- PyTorch `transforms.Normalize()`
+- Calculating and interpreting normalized tensor statistics
+- Inverse normalization
+- Tensor broadcasting
+- Numerical validation using `torch.allclose()`
+- Image visualization with Matplotlib
+- Horizontal and vertical image flipping
+- Right-angle image rotation
+- Color augmentation using `transforms.ColorJitter()`
+- Building reusable transformation pipelines
+- Developing custom torchvision transformations
+- Constructing Python preprocessing functions
+- Separating training and evaluation transforms
+- Understanding preprocessing-related data leakage
+- Managing optional output saving in Jupyter notebooks
+
+## Key Takeaways
+
+Pixel scaling and channel-wise standardization are distinct preprocessing operations.
+
+Scaling converts RGB intensities into a consistent numerical range, while standardization centers and rescales values using channel-specific statistics.
+
+Standardized images can contain negative pixel values and values greater than one.
+
+Normalization changes the numerical representation of images without changing their spatial dimensions.
+
+Inverse normalization is useful when visualizing tensors that have been standardized for model input.
+
+Data augmentation introduces controlled variations that may help neural networks generalize beyond the exact images observed during training.
+
+Geometric transformations such as flips and right-angle rotations are reasonable initial augmentation candidates for EuroSAT land-use classification.
+
+Training and evaluation pipelines should be separated so that stochastic augmentation does not introduce unnecessary variability into evaluation.
+
+Reusable preprocessing functions improve code organization and support reproducible experimentation.
+
+Final normalization parameters must be calculated exclusively from the training partition to avoid information leakage.
+
+## Connection to Previous Work
+
+Exercise 3E introduced the statistical properties of EuroSAT RGB imagery, including means, standard deviations, and channel-intensity distributions.
+
+Today's exercise applied those concepts to actual image transformations.
+
+Notebook 01 introduced image representation and tensor conversion, while Notebook 02 developed the foundations of convolutional neural networks and multichannel image processing.
+
+Exercise 3F extended this knowledge by investigating how images should be prepared before entering a CNN.
+
+The work also connected to Project 01, where preprocessing, model training, validation, and evaluation procedures were important components of the machine-learning workflow.
+
+## Relevance to Satellite Image Classification
+
+Preprocessing will play an important role in training CNN architectures on EuroSAT.
+
+Channel-wise normalization can help establish consistent input scales for model optimization.
+
+Data augmentation may improve generalization by exposing models to plausible variations of satellite imagery.
+
+The reusable preprocessing pipelines developed during this exercise will support experiments involving custom CNNs and potentially pretrained architectures.
+
+The separation between training and evaluation transforms will also help ensure that validation and test results remain meaningful.
+
+Understanding the relationship between preprocessing, statistical estimation, and data leakage provides a foundation for reproducible model development.
+
+## Next Steps
+
+1. Begin Exercise 3G: Train/Validation/Test Splitting.
+2. Establish reproducible dataset partitions.
+3. Use stratified splitting to preserve class proportions.
+4. Verify that the partitions are mutually exclusive.
+5. Investigate the class distributions within each partition.
+6. Calculate RGB means and standard deviations using training images only.
+7. Rebuild the preprocessing pipelines using training-derived statistics.
+8. Prepare for Exercise 3H: PyTorch DataLoaders and Batch Inspection.
+
+## Session Summary
+
+Completed Exercise 3F of Notebook 03, investigating image scaling, normalization, augmentation, and reusable preprocessing pipelines.
+
+Developed practical experience applying and reversing channel-wise standardization, experimenting with geometric and color transformations, and organizing separate training and evaluation preprocessing workflows.
+
+Strengthened my understanding of preprocessing reproducibility and the importance of preventing information leakage.
+
+This session established the transformation framework needed for the next stage of Project 02: reproducible dataset partitioning and preparation for CNN training.
+
+**Current milestone:** Notebook 03 — Exercises 3A through 3F completed.
+
+**Next milestone:** Exercise 3G — Train/Validation/Test Splitting and Training-Derived Normalization.
