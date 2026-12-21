@@ -3379,3 +3379,233 @@ This milestone concludes the convolutional foundations notebook and prepares the
 **Current milestone:** Notebook 02 — Convolutions and Feature Maps Completed.
 
 **Next milestone:** Notebook 03 — EuroSAT Dataset Exploration.
+
+# Learning Log — December 21, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `03_eurosat_dataset_exploration.ipynb`  
+**Phase:** 2 — Dataset Exploration and Preparation  
+**Hardware:** NVIDIA DGX Spark  
+**Status:** In Progress — Exercises 3A–3D Completed
+
+## Today's Progress
+
+Continued working on Project 02 of my 12-month data science and machine-learning portfolio development plan.
+
+Completed Exercises 3A, 3B, 3C, and 3D of Notebook 03, transitioning from synthetic computer-vision experiments to exploratory data analysis of the EuroSAT satellite image dataset.
+
+The primary objective was to establish a reproducible dataset exploration environment, inspect the structure of real satellite imagery, analyze class frequencies, and investigate visual characteristics that may influence future convolutional neural network performance.
+
+### 1. Exercise 3A — Dataset and Environment Preparation
+
+Created and initialized `03_eurosat_dataset_exploration.ipynb` within the existing satellite image classification project.
+
+- Added introductory Markdown documentation outlining the notebook's objectives, research questions, and methodology.
+- Established the scope of exploratory data analysis and dataset preparation.
+- Imported NumPy, pandas, Matplotlib, PyTorch, torchvision, and supporting libraries.
+- Reviewed the computational environment on the NVIDIA DGX Spark.
+- Established a fixed random seed to support reproducibility.
+- Configured paths for raw data, processed data, and visualization outputs.
+- Prepared the project directory structure for dataset exploration and future model development.
+
+This established an organized foundation for working with real-world image data.
+
+### 2. Exercise 3B — Downloading and Loading EuroSAT
+
+Loaded the EuroSAT RGB satellite image dataset using `torchvision.datasets.EuroSAT`.
+
+The dataset contains:
+
+- 27,000 labeled satellite images.
+- 10 land-use and land-cover categories.
+- Images measuring 64 × 64 pixels.
+- Three RGB color channels.
+
+Inspected the dataset's class names, label encodings, and directory structure.
+
+Retrieved individual images and examined their properties using PIL and NumPy.
+
+Converted satellite images into PyTorch tensors using `transforms.ToTensor()` and reviewed the relationship between image formats.
+
+The original NumPy representation uses:
+
+\[
+(H,W,C)=(64,64,3)
+\]
+
+The PyTorch tensor representation uses:
+
+\[
+(C,H,W)=(3,64,64)
+\]
+
+After adding a batch dimension:
+
+\[
+\boxed{(N,C,H,W)=(1,3,64,64)}
+\]
+
+This reinforced the image representation and tensor manipulation concepts introduced in Notebooks 01 and 02.
+
+### 3. Exercise 3C — Class Distribution Analysis
+
+Conducted an exploratory statistical analysis of the EuroSAT class distribution.
+
+- Extracted class labels from the dataset.
+- Used Python's `Counter` to calculate class frequencies.
+- Created a pandas DataFrame containing class names, indices, counts, and percentages.
+- Verified that class frequencies accounted for the complete dataset.
+- Calculated descriptive statistics for class counts.
+- Created bar charts to visualize the distribution of images across categories.
+- Investigated class imbalance and its implications for classification performance.
+- Reviewed the importance of per-class evaluation metrics.
+
+The standard EuroSAT RGB distribution includes classes containing 2,000, 2,500, or 3,000 images.
+
+The largest-to-smallest class imbalance ratio is:
+
+\[
+IR=\frac{3000}{2000}=\boxed{1.5}
+\]
+
+This suggests relatively mild class imbalance, although the practical effect will need to be evaluated after training a classifier.
+
+Also examined a majority-class baseline. A classifier that always predicts one of the most common categories would achieve approximately 11.11% accuracy across the full dataset.
+
+These calculations established useful reference points for future model evaluation.
+
+### 4. Exercise 3D — Visualizing Satellite Imagery
+
+Performed visual exploratory data analysis using real EuroSAT image samples.
+
+- Organized image indices by class.
+- Used reproducible random sampling to select images.
+- Created a visualization containing one image from each of the ten classes.
+- Generated a larger grid containing five sample images per class.
+- Examined variation in color, texture, geometric structure, and landscape organization.
+- Developed a reusable visualization function for comparing selected classes.
+- Compared potentially similar land-use categories.
+- Examined individual red, green, and blue image channels.
+- Calculated channel-level mean pixel intensities for an example image.
+- Created a Markdown observation table to document visual characteristics and potential classification challenges.
+
+The class comparisons focused on:
+
+**Pasture vs. HerbaceousVegetation**
+
+Investigated similarities in vegetation coverage, texture, color, and the organization of open landscapes.
+
+**AnnualCrop vs. PermanentCrop**
+
+Compared agricultural field patterns, vegetation characteristics, and potentially repeating planting structures.
+
+**Industrial vs. Residential**
+
+Examined building density, geometric structure, roof patterns, and surrounding transportation networks.
+
+These comparisons provided opportunities to identify potential sources of classification ambiguity.
+
+The actual difficulty of distinguishing these categories will be evaluated after training a model and examining its confusion matrix.
+
+### 5. Connecting Visual Exploration to CNN Feature Extraction
+
+Reviewed how the visual characteristics observed in satellite imagery relate to the convolutional operations studied in Notebook 02.
+
+Convolutional filters can respond to local visual patterns, including:
+
+- Edges and boundaries.
+- Repeating geometric structures.
+- Texture variations.
+- Color and intensity changes.
+- Spatial relationships among nearby image features.
+
+These representations can be combined across successive convolutional layers to support land-use classification.
+
+The visual exploration emphasized that classification involves more than identifying individual objects. A model must recognize combinations of spatial patterns that characterize different landscapes.
+
+## Skills Practiced
+
+- Creating structured Jupyter notebooks
+- Managing project directories with `pathlib`
+- Loading image datasets using torchvision
+- Working with PIL, NumPy, and PyTorch image representations
+- Inspecting dataset metadata and class labels
+- Converting images to tensors
+- Organizing class-specific image indices
+- Calculating class frequencies with `Counter`
+- Performing descriptive statistical analysis with pandas
+- Calculating class percentages and imbalance ratios
+- Creating Matplotlib bar charts
+- Generating reproducible random image samples
+- Building image grids and comparison figures
+- Developing reusable visualization functions
+- Inspecting RGB channels and pixel intensities
+- Documenting exploratory observations
+- Identifying potential classification challenges
+
+## Key Takeaways
+
+Real-world image classification begins with understanding the dataset rather than immediately training a model.
+
+EuroSAT contains ten land-use categories represented by relatively small RGB satellite image patches.
+
+Class labels and image formats must be correctly interpreted before building a training pipeline.
+
+Exploratory analysis revealed that the standard EuroSAT dataset is not perfectly balanced, although its class-frequency differences are relatively modest.
+
+Class distributions provide important context for evaluating model performance and determining whether additional imbalance-handling techniques are necessary.
+
+Visualizing multiple images per class helps reveal within-class variation and similarities between different categories.
+
+Potentially confusing classes can be identified through exploratory analysis, but actual classification difficulty must be verified using trained-model predictions.
+
+Reproducible sampling and structured documentation make exploratory analysis easier to review, extend, and reproduce.
+
+## Connection to Previous Work
+
+Notebook 01 introduced image representation, RGB channels, normalization, and PyTorch tensor manipulation.
+
+Notebook 02 developed the mathematical and computational foundations of convolutional neural networks, including feature maps, multichannel convolution, and GPU performance benchmarking.
+
+Notebook 03 now applies those concepts to real satellite imagery.
+
+The statistical analysis also connects to earlier exploratory data analysis projects involving pandas, NumPy, descriptive statistics, and data visualization.
+
+The use of reproducible experiments and organized project outputs continues the methodology established throughout the broader data science portfolio.
+
+## Relevance to Satellite Image Classification
+
+The completed exercises establish the foundation for developing and evaluating CNN architectures on the EuroSAT dataset.
+
+Understanding the class distribution will guide the creation of training, validation, and testing partitions.
+
+Visual exploration provides initial hypotheses about which image features may be useful for classification and which class pairs may be difficult to distinguish.
+
+The observations will also inform later error analysis, particularly when examining confusion matrices and per-class evaluation metrics.
+
+By combining statistical and visual exploratory analysis, the project is better prepared for reproducible data preprocessing and model development.
+
+## Next Steps
+
+1. Begin Exercise 3E: Pixel and Channel Statistics.
+2. Investigate the distribution of pixel-intensity values.
+3. Calculate descriptive statistics for RGB channels.
+4. Visualize channel distributions using histograms.
+5. Examine image-level brightness and color characteristics.
+6. Investigate differences in pixel distributions across land-use classes.
+7. Continue to Exercise 3F: Normalization and Preprocessing.
+8. Prepare for reproducible train, validation, and test splits.
+
+## Session Summary
+
+Completed Exercises 3A–3D of Notebook 03, establishing the EuroSAT dataset environment and conducting the first stages of exploratory analysis.
+
+Loaded and inspected 27,000 satellite images, analyzed class frequencies and imbalance, visualized representative images from all ten categories, and explored potentially confusing class pairs.
+
+Strengthened practical skills in dataset management, statistical analysis, image visualization, and exploratory interpretation.
+
+This session marked the transition from studying convolutional neural networks using synthetic examples to analyzing real-world satellite imagery in preparation for model training.
+
+**Current milestone:** Notebook 03 — Exercises 3A through 3D completed.
+
+**Next milestone:** Exercise 3E — Pixel and Channel Statistics.
