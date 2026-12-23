@@ -4143,3 +4143,558 @@ This session established the transformation framework needed for the next stage 
 **Current milestone:** Notebook 03 — Exercises 3A through 3F completed.
 
 **Next milestone:** Exercise 3G — Train/Validation/Test Splitting and Training-Derived Normalization.
+
+# Learning Log — December 23, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `03_eurosat_dataset_exploration.ipynb`  
+**Phase:** 2 — Dataset Exploration and Preparation  
+**Hardware:** NVIDIA DGX Spark  
+**Frameworks:** PyTorch, torchvision, NumPy, pandas, scikit-learn  
+**Status:** Exercise 3G Completed — 7 of 9 Notebook Exercises Complete
+
+---
+
+## 1. Today's Objectives
+
+Continued developing Project 02 of my data science and machine-learning portfolio.
+
+Completed **Exercise 3G — Train/Validation/Test Splitting and Training-Set Normalization**, focusing on reproducible dataset partitioning, statistical validation, data leakage prevention, and preparing EuroSAT satellite imagery for CNN training.
+
+Previous exercises established the foundations for working with the EuroSAT dataset:
+
+- **3A–3B:** Dataset preparation, loading, and inspection.
+- **3C:** Class distribution analysis.
+- **3D:** Satellite image visualization.
+- **3E:** RGB pixel statistics and intensity distributions.
+- **3F:** Image normalization, preprocessing, and augmentation.
+
+Exercise 3G brought these concepts together into a reproducible data preparation workflow.
+
+The primary objective was to divide the dataset into training, validation, and test partitions while preserving class proportions, preventing sample overlap, and ensuring normalization statistics were calculated exclusively from training data.
+
+---
+
+## 2. Creating Reproducible Dataset Partitions
+
+Used scikit-learn's `train_test_split()` to divide the 27,000-image EuroSAT dataset into three partitions.
+
+Selected the following proportions:
+
+| Partition | Percentage | Images |
+|---|---:|---:|
+| Training | 70% | 18,900 |
+| Validation | 15% | 4,050 |
+| Test | 15% | 4,050 |
+| **Total** | **100%** | **27,000** |
+
+Implemented the splitting procedure using a fixed random seed:
+
+```python
+SEED = 42
+```
+
+This provides reproducibility when the same dataset ordering and splitting configuration are used.
+
+The procedure involved two sequential splits.
+
+First, separated 70% of the dataset for training and reserved the remaining 30% as a temporary partition.
+
+Next, divided the temporary partition equally into validation and test datasets.
+
+The resulting proportions were:
+
+\[
+\boxed{70\% \text{ Training} \; / \; 15\% \text{ Validation} \; / \; 15\% \text{ Test}}
+\]
+
+### Concepts Reinforced
+
+**Training data** is used to optimize the neural network's parameters through gradient descent.
+
+**Validation data** supports model selection, hyperparameter tuning, and monitoring generalization during development.
+
+**Test data** is reserved for evaluating the selected model after development decisions have been finalized.
+
+This separation is essential for obtaining meaningful estimates of model performance.
+
+---
+
+## 3. Implementing Stratified Sampling
+
+Used the `stratify` parameter in `train_test_split()` to preserve class proportions across partitions.
+
+EuroSAT contains ten land-use categories with different numbers of images.
+
+The original dataset includes classes with 2,000, 2,500, or 3,000 images.
+
+Without stratification, random sampling could introduce unnecessary differences in class representation.
+
+Stratified splitting maintains approximately the same relative class frequencies across training, validation, and test datasets.
+
+For example, a class containing 3,000 images would contribute approximately:
+
+- 2,100 training images.
+- 450 validation images.
+- 450 test images.
+
+This approach provides a more consistent basis for comparing model performance across partitions.
+
+### Key Takeaway
+
+Stratification controls class proportions, but it does not guarantee that all other statistical or geographic characteristics are distributed equally.
+
+It also does not eliminate the possibility of geographic similarity between images in different partitions.
+
+---
+
+## 4. Verifying Dataset Integrity
+
+Performed several checks to verify the correctness of the splitting procedure.
+
+### Partition Size Verification
+
+Confirmed that the total number of assigned images matched the original dataset size:
+
+\[
+18,900 + 4,050 + 4,050 = 27,000
+\]
+
+### Checking for Overlapping Indices
+
+Converted the partition indices into Python sets and examined their intersections.
+
+The goal was to confirm:
+
+\[
+Train \cap Validation = \varnothing
+\]
+
+\[
+Train \cap Test = \varnothing
+\]
+
+\[
+Validation \cap Test = \varnothing
+\]
+
+Used `set.isdisjoint()` to verify that the partitions did not share dataset indices.
+
+### Coverage Verification
+
+Checked that the union of the three partitions contained every original dataset index.
+
+\[
+Train \cup Validation \cup Test = Dataset
+\]
+
+Also used Python assertions to validate partition sizes, index uniqueness, and complete dataset coverage.
+
+### Key Takeaway
+
+Dataset splitting should be verified rather than assumed to be correct.
+
+These checks help prevent duplicate index assignments and accidental direct sample leakage between partitions.
+
+However, they do not independently detect duplicate image content or geographically overlapping scenes.
+
+---
+
+## 5. Analyzing Class Distributions Across Partitions
+
+Used NumPy, pandas, and Python's `Counter` to examine class frequencies within each partition.
+
+Created a DataFrame containing class counts for training, validation, and testing.
+
+Converted the counts into percentages to compare partitions of different sizes.
+
+Generated a grouped bar chart visualizing the relative representation of each EuroSAT class.
+
+This provided an opportunity to confirm that the stratified splitting procedure preserved approximately equal class proportions.
+
+### Why This Matters
+
+A model's evaluation metrics can be affected by the composition of the dataset.
+
+Maintaining consistent class proportions helps reduce unnecessary differences between the training and evaluation distributions.
+
+This is especially relevant for multiclass classification, where some categories contain fewer observations than others.
+
+---
+
+## 6. Calculating Training-Set RGB Normalization Statistics
+
+One of the most important tasks in Exercise 3G was calculating the final RGB normalization parameters.
+
+In Exercise 3E, I had previously estimated RGB means and standard deviations using a class-balanced exploratory sample.
+
+Those values were appropriate for understanding the dataset and demonstrating normalization.
+
+However, because the exploratory sample was selected before splitting the dataset, those statistics were not suitable as final training normalization parameters.
+
+### Training-Only Statistical Estimation
+
+Calculated RGB means and standard deviations using the 18,900 training images exclusively.
+
+Each EuroSAT image contains:
+
+\[
+64 \times 64 = 4,096
+\]
+
+pixel positions.
+
+Therefore, the training partition contains:
+
+\[
+18,900 \times 4,096
+\]
+
+\[
+\boxed{77,414,400 \text{ pixel positions per channel}}
+\]
+
+Used NumPy arrays to accumulate channel sums and squared sums.
+
+The mean for each channel was calculated using:
+
+\[
+\mu_c = \frac{1}{N}\sum_{i=1}^{N}x_{i,c}
+\]
+
+The variance was calculated using:
+
+\[
+\sigma_c^2 = E[X_c^2] - E[X_c]^2
+\]
+
+And the standard deviation:
+
+\[
+\sigma_c = \sqrt{\sigma_c^2}
+\]
+
+Used `float64` accumulation to reduce numerical precision errors.
+
+### Statistical Validation
+
+Verified that:
+
+- Three RGB mean values were calculated.
+- Three RGB standard deviations were calculated.
+- All values were finite.
+- All standard deviations were positive.
+
+The resulting statistics provide the normalization parameters for the initial CNN training pipeline.
+
+### Key Takeaway
+
+**Preprocessing parameters must be estimated exclusively from training data.**
+
+Validation and test images should not influence the values used to normalize model inputs.
+
+This helps prevent data leakage and supports more reliable evaluation.
+
+---
+
+## 7. Comparing Exploratory and Training Statistics
+
+Compared the exploratory RGB statistics calculated in Exercise 3E with the training-only statistics calculated in Exercise 3G.
+
+This reinforced the distinction between exploratory data analysis and fitting preprocessing parameters.
+
+Exploratory statistics describe characteristics of the broader dataset or a selected sample.
+
+Training-derived statistics become part of the model's fitted preprocessing configuration.
+
+Even when the numerical differences between these estimates are small, their methodological roles remain different.
+
+For final training, validation, and testing, the same training-derived normalization parameters should be applied consistently.
+
+---
+
+## 8. Constructing Final Preprocessing Pipelines
+
+Reused the `build_transforms()` function developed during Exercise 3F.
+
+The function accepts RGB means and standard deviations and constructs separate training and evaluation transformations.
+
+### Training Pipeline
+
+The training pipeline includes:
+
+1. Random horizontal flipping.
+2. Random vertical flipping.
+3. Random rotations by multiples of 90 degrees.
+4. Conversion to PyTorch tensors.
+5. Channel-wise normalization.
+
+Stochastic geometric augmentation introduces orientation variations intended to improve generalization.
+
+### Validation and Test Pipeline
+
+The evaluation pipeline includes:
+
+1. Conversion to PyTorch tensors.
+2. Channel-wise normalization.
+
+Random augmentations are excluded to ensure consistent evaluation behavior.
+
+Both pipelines use the same training-derived RGB normalization statistics.
+
+### Key Takeaway
+
+Separating training and evaluation transformations helps maintain reproducible and consistent model evaluation.
+
+---
+
+## 9. Creating Transformed Dataset Objects
+
+Implemented a custom PyTorch dataset wrapper named `TransformedSubset`.
+
+The wrapper associates a subset of image indices with a specific preprocessing pipeline.
+
+It maintains references to:
+
+- The original EuroSAT dataset.
+- The image indices assigned to a partition.
+- The transformation applied when retrieving an image.
+
+Created three dataset objects:
+
+```python
+train_dataset
+val_dataset
+test_dataset
+```
+
+Each object uses the correct partition indices and preprocessing configuration.
+
+The training dataset applies augmentation and normalization.
+
+The validation and test datasets apply deterministic normalization.
+
+### Verification
+
+Checked the lengths of the resulting datasets and inspected transformed image tensors.
+
+The expected image tensor shape is:
+
+```python
+torch.Size([3, 64, 64])
+```
+
+Verified that evaluation transformations produce identical results when applied repeatedly to the same image.
+
+### Key Takeaway
+
+A reusable dataset wrapper makes it possible to apply different transformations to separate partitions without modifying the original dataset globally.
+
+This design will also simplify the construction of DataLoaders in the next exercise.
+
+---
+
+## 10. Saving the Dataset Configuration
+
+Prepared a dataset manifest identifying each image's assigned partition.
+
+The manifest includes:
+
+- Original dataset index.
+- Class label.
+- Class name.
+- Partition assignment.
+- Relative image path.
+
+Also created a normalization configuration containing:
+
+- Dataset information.
+- Random seed.
+- Partition proportions.
+- Training-derived RGB means.
+- Training-derived RGB standard deviations.
+- Class names.
+- Normalization source.
+
+The intended output files are:
+
+```text
+results/
+└── metrics/
+    ├── eurosat_split_manifest.csv
+    └── eurosat_normalization.json
+```
+
+These files provide a reproducible record of the data preparation configuration.
+
+Continued using the `SAVE_OUTPUTS` convention established in previous exercises to control unnecessary file writes.
+
+Because these configuration files are required for reproducing future experiments, they should be preserved and updated whenever the splitting or preprocessing configuration changes.
+
+---
+
+## 11. Remote-Sensing Considerations
+
+Reviewed an important limitation of random stratified splitting when working with satellite imagery.
+
+Satellite images obtained from geographically nearby locations may contain similar structures, vegetation patterns, or environmental characteristics.
+
+Consequently, even when indexed images do not overlap between partitions, geographic similarity may remain.
+
+This could result in evaluation performance that does not fully represent the model's ability to generalize to geographically unfamiliar regions.
+
+EuroSAT's standard dataset interface does not provide the geographic grouping information needed for an immediate location-aware split.
+
+A future extension could investigate geographic generalization using additional location metadata or a dataset designed for geographically independent evaluation.
+
+This limitation will be documented when reporting final model performance.
+
+---
+
+## 12. Skills Practiced
+
+### Dataset Management
+- Reproducible dataset partitioning
+- Stratified sampling
+- Managing NumPy index arrays
+- Constructing custom PyTorch datasets
+- Associating preprocessing with dataset partitions
+
+### Statistical Analysis
+- Calculating class frequencies
+- Comparing class percentages
+- Estimating RGB means and standard deviations
+- Accumulating statistics across large image collections
+- Understanding training-specific statistical estimation
+
+### Python and PyTorch
+- `train_test_split()`
+- `numpy.arange()`
+- NumPy array indexing
+- Python sets and intersections
+- `set.isdisjoint()`
+- Assertions
+- `collections.Counter`
+- pandas DataFrames
+- Custom `torch.utils.data.Dataset` implementations
+- torchvision transforms
+
+### Machine-Learning Methodology
+- Training, validation, and test separation
+- Data leakage prevention
+- Reproducibility
+- Partition integrity verification
+- Training-only preprocessing
+- Deterministic evaluation
+- Experiment configuration management
+
+---
+
+## 13. Key Takeaways
+
+Dataset partitioning is a fundamental part of reliable machine-learning experimentation.
+
+Training, validation, and test datasets serve distinct purposes and must be handled appropriately.
+
+Stratified splitting helps preserve class proportions across partitions.
+
+Reproducible random seeds allow dataset assignments to be regenerated when the dataset and splitting procedure remain unchanged.
+
+Partition integrity should be verified through assertions and overlap checks.
+
+Training-only normalization prevents evaluation data from influencing fitted preprocessing parameters.
+
+Training and evaluation pipelines should use the same normalization values but different augmentation behavior.
+
+Custom PyTorch dataset wrappers provide a flexible approach to managing partition-specific transformations.
+
+Saving partition manifests and normalization parameters improves experiment reproducibility.
+
+Random stratified splitting does not guarantee geographic independence, which is an important limitation for remote-sensing classification.
+
+---
+
+## 14. Connection to Previous Projects
+
+### Project 01 — Deep Learning for Tabular Data
+
+In Project 01, I worked with time-series data and used chronological splitting to prevent future observations from influencing earlier training periods.
+
+The same underlying concern applies here: preventing information leakage between training and evaluation.
+
+However, the splitting strategy differs because EuroSAT is an image classification dataset rather than a time-series forecasting problem.
+
+### Project 02 — Notebook 02
+
+Notebook 02 established the mathematical foundations of convolution and PyTorch CNN operations.
+
+The dataset partitions and preprocessing pipelines developed today will eventually provide the image tensors used by those convolutional layers.
+
+### Project 02 — Exercises 3E and 3F
+
+Exercise 3E provided a statistical understanding of EuroSAT RGB imagery.
+
+Exercise 3F introduced normalization, augmentation, and reusable transformations.
+
+Exercise 3G connected these concepts into a training-ready data preparation workflow.
+
+---
+
+## 15. Relevance to Future CNN Development
+
+The dataset preparation completed today establishes the foundation for training and evaluating convolutional neural networks.
+
+The prepared dataset partitions will support:
+
+- Custom CNN training.
+- Validation-based model selection.
+- Early stopping.
+- Hyperparameter tuning.
+- Model comparison.
+- Per-class performance evaluation.
+- Confusion matrix analysis.
+- Final held-out test evaluation.
+
+The reproducible preprocessing configuration will also support comparisons between different architectures.
+
+These practices are important for producing meaningful results in a professional machine-learning portfolio and for future graduate-level AI research.
+
+---
+
+## 16. Next Steps
+
+**Exercise 3H — PyTorch DataLoaders**
+
+The next exercise will focus on constructing efficient data-loading pipelines.
+
+Planned tasks include:
+
+1. Creating training, validation, and test DataLoaders.
+2. Understanding batching and shuffling.
+3. Configuring worker processes.
+4. Investigating `pin_memory` and device transfers.
+5. Inspecting complete batches of satellite images.
+6. Verifying batch dimensions and label values.
+7. Exploring reproducible DataLoader behavior.
+8. Benchmarking data-loading performance on the NVIDIA DGX Spark.
+9. Preparing the DataLoaders for CNN training.
+
+After Exercise 3H, the remaining notebook work will focus on reviewing and documenting the complete dataset preparation process.
+
+---
+
+## Session Summary
+
+Completed Exercise 3G of Notebook 03, establishing reproducible training, validation, and test partitions for the EuroSAT RGB dataset.
+
+Created stratified splits, verified partition integrity, analyzed class distributions, and calculated final RGB normalization parameters using training images exclusively.
+
+Developed reusable dataset objects with separate training and evaluation transformations.
+
+Strengthened my understanding of data leakage prevention, statistical preprocessing, reproducibility, and reliable model evaluation.
+
+This session represented a transition from exploratory dataset analysis to constructing the data pipeline required for CNN training.
+
+**Current milestone:** Notebook 03 — Exercises 3A through 3G completed.
+
+**Next milestone:** Exercise 3H — PyTorch DataLoaders and Batch Inspection.
