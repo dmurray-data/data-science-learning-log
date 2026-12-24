@@ -4698,3 +4698,635 @@ This session represented a transition from exploratory dataset analysis to const
 **Current milestone:** Notebook 03 — Exercises 3A through 3G completed.
 
 **Next milestone:** Exercise 3H — PyTorch DataLoaders and Batch Inspection.
+
+# Learning Log — December 24, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `03_eurosat_dataset_exploration.ipynb`  
+**Phase:** 2 — Dataset Exploration and Preparation  
+**Hardware:** NVIDIA DGX Spark  
+**Frameworks:** Python, PyTorch, torchvision, NumPy, pandas, Matplotlib  
+**Status:** Exercise 3H Completed — 8 of 9 Notebook Exercises Complete
+
+---
+
+## 1. Today's Objectives
+
+Continued working on Project 02 of my data science and machine-learning portfolio development plan.
+
+Completed **Exercise 3H — PyTorch DataLoaders, Batching, and GPU Data Preparation**, focusing on constructing efficient data-loading pipelines for training, validating, and evaluating convolutional neural networks.
+
+Previous exercises established the EuroSAT dataset, explored its statistical characteristics, created reproducible dataset partitions, and developed preprocessing pipelines.
+
+Today's objective was to connect those prepared datasets to PyTorch's data-loading infrastructure and investigate how batches of satellite images are retrieved, organized, and transferred to the GPU.
+
+The exercise also introduced performance considerations involving multiprocessing, pinned memory, and reproducible data loading.
+
+---
+
+## 2. Understanding PyTorch Datasets and DataLoaders
+
+Reviewed the distinction between PyTorch's `Dataset` and `DataLoader` abstractions.
+
+A **Dataset** defines how individual examples are retrieved.
+
+For example:
+
+```python
+image, label = train_dataset[0]
+```
+
+A **DataLoader** determines how those examples are organized and delivered during model training.
+
+Its responsibilities include:
+
+- Grouping images into batches.
+- Controlling sample ordering.
+- Shuffling training examples.
+- Supporting parallel data loading.
+- Combining individual samples into tensors.
+- Preparing data for subsequent GPU processing.
+
+This separation provides a reusable architecture in which the same dataset can be loaded using different batch sizes and performance configurations.
+
+### Key Takeaway
+
+Datasets define individual observations, while DataLoaders manage how those observations are retrieved and grouped for computation.
+
+---
+
+## 3. Creating Training, Validation, and Test DataLoaders
+
+Constructed DataLoaders for the three dataset partitions created in Exercise 3G.
+
+The prepared EuroSAT dataset contains:
+
+| Partition | Images | Percentage |
+|---|---:|---:|
+| Training | 18,900 | 70% |
+| Validation | 4,050 | 15% |
+| Test | 4,050 | 15% |
+| **Total** | **27,000** | **100%** |
+
+Used an initial batch size of 32 images.
+
+Configured training data with shuffling enabled, while validation and test data used deterministic ordering.
+
+The initial DataLoader configuration was:
+
+```python
+BATCH_SIZE = 32
+
+train_loader = DataLoader(
+    train_dataset,
+    batch_size=BATCH_SIZE,
+    shuffle=True,
+    num_workers=0
+)
+```
+
+The validation and test DataLoaders used the same batch size but disabled shuffling.
+
+### Why Training Data Is Shuffled
+
+Shuffling changes the order in which training examples are presented between epochs.
+
+This helps avoid repeatedly exposing the model to observations in the same fixed sequence.
+
+For validation and testing, fixed ordering simplifies reproducibility and makes it easier to associate predictions with original dataset examples.
+
+### Key Takeaway
+
+Training and evaluation datasets can share the same DataLoader structure while using different sampling and preprocessing behavior.
+
+---
+
+## 4. Inspecting Image Batches
+
+Retrieved batches of EuroSAT satellite images and inspected their tensor properties.
+
+The initial batch size was 32.
+
+Each image contains three RGB channels and measures 64 × 64 pixels.
+
+Therefore, a complete training batch has the shape:
+
+\[
+\boxed{(32,3,64,64)}
+\]
+
+This follows the standard PyTorch image tensor convention:
+
+\[
+(N,C,H,W)
+\]
+
+Where:
+
+- \(N\): Batch size.
+- \(C\): Number of image channels.
+- \(H\): Image height.
+- \(W\): Image width.
+
+The corresponding label tensor has the shape:
+
+\[
+\boxed{(32)}
+\]
+
+Each label represents one of EuroSAT's ten land-use categories.
+
+Also examined image and label data types.
+
+The expected image representation uses `torch.float32`, while classification labels use integer indices represented by `torch.int64`.
+
+### Batch Verification
+
+Used assertions to verify:
+
+- Image batches contain four dimensions.
+- Images contain three channels.
+- Image dimensions are 64 × 64.
+- Labels have the correct shape.
+- Image and label batch sizes match.
+- Pixel values are finite.
+- Class labels fall within the valid range from 0 to 9.
+
+These checks provide a basic safeguard against malformed data entering the neural network.
+
+---
+
+## 5. Visualizing Normalized Training Batches
+
+Reused the inverse-normalization concepts introduced in Exercise 3F.
+
+The training dataset applies channel-wise standardization using RGB means and standard deviations calculated from training images during Exercise 3G.
+
+To visualize these images correctly, the normalization must be reversed.
+
+The inverse transformation is:
+
+\[
+x_c=z_c\sigma_c+\mu_c
+\]
+
+Where:
+
+- \(z_c\): Standardized pixel intensity.
+- \(\sigma_c\): Training-derived channel standard deviation.
+- \(\mu_c\): Training-derived channel mean.
+
+Implemented a reusable `denormalize_batch()` function that uses tensor broadcasting to reverse normalization across multiple images simultaneously.
+
+Created a Matplotlib grid displaying 16 images from a training batch.
+
+The visualization provided an opportunity to inspect the results of the complete preprocessing workflow.
+
+The workflow included:
+
+1. Retrieving images from EuroSAT.
+2. Selecting observations from the training partition.
+3. Applying training augmentation.
+4. Converting images into tensors.
+5. Applying channel-wise normalization.
+6. Grouping images into batches.
+7. Reversing normalization for visualization.
+
+### Key Takeaway
+
+Batch visualization is an important validation technique because it allows preprocessing problems to be identified before training a model.
+
+---
+
+## 6. Investigating Shuffling and Reproducibility
+
+Explored how PyTorch random-number generators can control DataLoader sample ordering.
+
+Used `torch.Generator()` with a fixed seed:
+
+```python
+generator = torch.Generator()
+generator.manual_seed(42)
+```
+
+Constructed a reproducible DataLoader using the generator.
+
+Conducted an experiment with a simple integer-index dataset to compare sample ordering under identical and different random seeds.
+
+Verified that recreating generators with the same seed and repeating the same operations produced identical initial ordering.
+
+Also reviewed why shuffling can produce different sample orders across successive epochs even when a fixed seed is used.
+
+The random generator advances through a reproducible sequence rather than repeatedly returning the same ordering.
+
+### Reproducibility Considerations
+
+Randomness can originate from multiple sources, including:
+
+- PyTorch sampling.
+- Python's `random` module.
+- NumPy random-number generators.
+- Stochastic image augmentation.
+- Multiprocessing workers.
+
+Consequently, complete experiment reproducibility requires more than setting a single random seed.
+
+### Key Takeaway
+
+Reproducible sampling makes machine-learning experiments easier to compare, debug, and repeat.
+
+---
+
+## 7. Understanding DataLoader Worker Processes
+
+Investigated the `num_workers` parameter and its effect on data-loading behavior.
+
+Reviewed configurations involving zero, two, and four worker processes.
+
+With `num_workers=0`, image retrieval and preprocessing occur in the main Python process.
+
+With multiple workers, data loading can occur in parallel subprocesses.
+
+Potential advantages include:
+
+- Overlapping image loading with other work.
+- Parallel image decoding.
+- Parallel preprocessing transformations.
+- Increased data-loading throughput.
+
+However, additional workers also introduce process-management overhead and consume memory and CPU resources.
+
+### DGX Spark Considerations
+
+The NVIDIA DGX Spark uses an integrated Grace Blackwell architecture with unified CPU/GPU memory.
+
+Because of this architecture, performance characteristics may differ from systems using discrete GPUs.
+
+For EuroSAT's relatively small 64 × 64 images, multiprocessing overhead may sometimes outweigh the benefits of additional workers.
+
+The exercise therefore emphasized benchmarking actual performance rather than assuming that more workers are always better.
+
+---
+
+## 8. Benchmarking DataLoader Throughput
+
+Developed a reusable benchmarking function to measure how quickly DataLoaders produce batches of images.
+
+Used `time.perf_counter()` to measure elapsed time.
+
+Calculated throughput as:
+
+\[
+\boxed{
+\text{Throughput}=
+\frac{\text{Images Processed}}
+{\text{Elapsed Time}}
+}
+\]
+
+Expressed throughput in images per second.
+
+The benchmark function recorded:
+
+- Number of batches.
+- Number of images.
+- Total elapsed time.
+- Images processed per second.
+
+Compared configurations using different worker counts.
+
+Organized the measurements in a pandas DataFrame and generated a bar chart comparing throughput.
+
+This extended the benchmarking techniques introduced in Notebook 02, where CPU and GPU convolution performance were evaluated.
+
+### Benchmark Interpretation
+
+DataLoader throughput measures how quickly batches are produced by the data-loading pipeline.
+
+It does not directly measure CNN training speed or GPU computational throughput.
+
+The best worker configuration depends on the environment, storage performance, preprocessing operations, and multiprocessing overhead.
+
+No specific throughput values are recorded in this learning log because the numerical benchmark results are retained in the notebook.
+
+### Key Takeaway
+
+Performance optimization should be guided by repeatable measurements rather than assumptions about hardware capabilities.
+
+---
+
+## 9. Investigating Pinned Memory
+
+Explored the `pin_memory` parameter in PyTorch DataLoaders.
+
+Pinned memory refers to page-locked host memory that can support efficient transfers to CUDA devices.
+
+On systems using discrete GPUs, pinned memory can improve transfer performance in some workloads.
+
+However, the DGX Spark's unified-memory architecture makes it important to evaluate the benefits experimentally.
+
+Compared DataLoader configurations with pinned memory enabled and disabled.
+
+Reviewed the distinction between:
+
+- CPU-side DataLoader throughput.
+- Host-to-device transfer behavior.
+- Overall training throughput.
+
+A faster DataLoader benchmark does not necessarily imply a proportional improvement in end-to-end CNN training speed.
+
+### Key Takeaway
+
+Pinned memory is a performance optimization that should be evaluated in the context of the actual hardware and workload.
+
+---
+
+## 10. Preparing Image Batches for GPU Computation
+
+Verified PyTorch CUDA availability on the NVIDIA DGX Spark.
+
+Selected the compute device using:
+
+```python
+device = torch.device(
+    "cuda" if torch.cuda.is_available() else "cpu"
+)
+```
+
+Transferred image and label batches to the selected device using:
+
+```python
+images = images.to(
+    device,
+    non_blocking=True
+)
+
+labels = labels.to(
+    device,
+    non_blocking=True
+)
+```
+
+Inspected tensor device assignments and verified compatibility with CUDA computation.
+
+Also reviewed the role of `non_blocking=True` when transferring tensors.
+
+The parameter can permit asynchronous transfers under appropriate conditions, but does not guarantee improved performance in every environment.
+
+### Key Takeaway
+
+DataLoaders normally produce CPU tensors, while the training loop is responsible for moving batches to the device used by the model.
+
+---
+
+## 11. Verifying Compatibility With Convolutional Layers
+
+Connected the DataLoader workflow to the convolution operations studied in Notebook 02.
+
+Created a simple PyTorch convolutional layer:
+
+```python
+conv = torch.nn.Conv2d(
+    in_channels=3,
+    out_channels=16,
+    kernel_size=3,
+    padding=1
+).to(device)
+```
+
+Passed a batch of EuroSAT satellite images through the layer.
+
+For a batch size of 32, the expected input shape was:
+
+\[
+(32,3,64,64)
+\]
+
+The convolutional layer produced:
+
+\[
+\boxed{(32,16,64,64)}
+\]
+
+This demonstrated how convolution transforms the channel dimension while preserving spatial dimensions when configured with appropriate padding.
+
+The output contained 16 feature maps for each image.
+
+### Key Takeaway
+
+The preprocessing and DataLoader pipeline produces tensors compatible with the convolutional layers that will form the foundation of the custom CNN.
+
+---
+
+## 12. Creating a Reusable DataLoader Factory
+
+Implemented a `build_dataloaders()` function for constructing training, validation, and test DataLoaders from existing dataset objects.
+
+The function accepts configurable parameters including:
+
+- Batch size.
+- Number of worker processes.
+- Pinned memory setting.
+- Random seed.
+
+It also supports persistent workers when multiprocessing is enabled.
+
+The factory separates DataLoader configuration from the underlying dataset definitions.
+
+This makes it easier to compare configurations and reuse the same dataset preparation workflow across multiple CNN architectures.
+
+### Key Takeaway
+
+Reusable data-loading utilities improve code organization, reduce duplication, and make experiments easier to reproduce.
+
+---
+
+## 13. Final Batch Verification
+
+Investigated how DataLoaders handle datasets whose sizes are not evenly divisible by the batch size.
+
+Using a batch size of 32, the expected number of batches is:
+
+| Dataset | Images | Batches |
+|---|---:|---:|
+| Training | 18,900 | 591 |
+| Validation | 4,050 | 127 |
+| Test | 4,050 | 127 |
+
+The calculation uses:
+
+\[
+\text{Batches}=
+\left\lceil
+\frac{\text{Dataset Size}}{\text{Batch Size}}
+\right\rceil
+\]
+
+For validation:
+
+\[
+\left\lceil\frac{4050}{32}\right\rceil=127
+\]
+
+The final validation batch contains two images when `drop_last=False`.
+
+This behavior ensures that every validation example contributes to the evaluation.
+
+### Key Takeaway
+
+The final batch may contain fewer examples than the configured batch size. Evaluation pipelines should generally retain these observations rather than discard them.
+
+---
+
+## 14. Skills Practiced
+
+### PyTorch Data Management
+
+- Creating DataLoaders.
+- Configuring batch sizes.
+- Shuffling training datasets.
+- Maintaining deterministic evaluation ordering.
+- Inspecting image and label batches.
+- Understanding partial batches.
+- Configuring worker processes.
+- Understanding persistent workers.
+- Using pinned memory.
+
+### Tensor Operations
+
+- Working with four-dimensional image batches.
+- Understanding NCHW tensor organization.
+- Tensor broadcasting.
+- Reversing image normalization.
+- Inspecting tensor dimensions and data types.
+- Transferring tensors to CUDA.
+- Verifying tensor properties.
+
+### Performance Analysis
+
+- Benchmarking data-loading throughput.
+- Measuring elapsed time using `time.perf_counter()`.
+- Comparing worker configurations.
+- Investigating pinned memory.
+- Interpreting images-per-second measurements.
+- Distinguishing data-loading performance from training performance.
+
+### Reproducibility
+
+- Using fixed random seeds.
+- Creating PyTorch random generators.
+- Controlling sample ordering.
+- Understanding stochastic augmentation.
+- Considering multiprocessing reproducibility.
+- Developing reusable configuration functions.
+
+### Visualization and Validation
+
+- Visualizing image batches with Matplotlib.
+- Verifying class labels.
+- Inspecting augmented images.
+- Creating automated assertions.
+- Testing convolutional layer compatibility.
+
+---
+
+## 15. Connection to Previous Work
+
+### Project 00 — CPU/GPU Benchmarking
+
+The DataLoader performance experiments reinforced earlier work measuring computational throughput and comparing different execution configurations.
+
+The same principle applies: hardware and software performance should be measured empirically.
+
+### Project 01 — Deep Learning for Tabular Data
+
+Project 01 introduced the broader deep-learning workflow involving training, validation, batching, optimization, and GPU computation.
+
+Exercise 3H applied similar principles to multidimensional image data.
+
+### Project 02 — Notebook 02
+
+Notebook 02 investigated convolutional operations, feature maps, and CPU/GPU performance.
+
+Today's exercise connected those convolutional concepts to the infrastructure needed to deliver actual satellite images to a CNN.
+
+### Project 02 — Exercises 3F and 3G
+
+Exercise 3F developed image normalization and augmentation transformations.
+
+Exercise 3G established reproducible dataset partitions and training-derived normalization statistics.
+
+Exercise 3H combined those components into a functional data-loading pipeline.
+
+---
+
+## 16. Relevance to CNN Development
+
+The DataLoader infrastructure developed during this exercise will support the next phase of Project 02.
+
+The training pipeline can provide randomized, augmented image batches for gradient-based optimization.
+
+Validation and test DataLoaders will provide deterministic image batches for model evaluation.
+
+The GPU transfer workflow will allow the CNN to perform computations using the NVIDIA DGX Spark.
+
+These components will be reused when investigating:
+
+- Custom CNN architectures.
+- Different batch sizes.
+- Optimizers and learning rates.
+- Training and validation losses.
+- Early stopping.
+- Regularization.
+- GPU performance.
+- Transfer learning.
+- Model evaluation and error analysis.
+
+The completion of Exercise 3H means the essential data-loading infrastructure has been developed.
+
+---
+
+## 17. Next Steps
+
+### Exercise 3I — Final Dataset Review
+
+The final exercise in Notebook 03 will consolidate and validate the complete dataset preparation workflow.
+
+Planned tasks include:
+
+1. Auditing dataset integrity.
+2. Verifying class labels and image dimensions.
+3. Reviewing train/validation/test partitions.
+4. Confirming normalization parameters.
+5. Validating preprocessing transformations.
+6. Inspecting final DataLoader configurations.
+7. Documenting reproducibility settings.
+8. Reviewing dataset limitations.
+9. Preparing a final dataset configuration report.
+10. Confirming readiness for CNN training.
+
+### Upcoming Phase — Custom CNN Development
+
+After completing Notebook 03, the project will proceed to designing and training a custom convolutional neural network.
+
+The initial objective will be to establish a reliable baseline model before introducing more advanced architectures.
+
+---
+
+## Session Summary
+
+Completed Exercise 3H of Notebook 03, developing and investigating PyTorch DataLoaders for EuroSAT satellite image classification.
+
+Constructed training, validation, and test data-loading pipelines, inspected image batches, visualized normalized satellite imagery, and investigated reproducible shuffling.
+
+Explored multiprocessing, pinned memory, and data-loading performance on the NVIDIA DGX Spark.
+
+Verified GPU batch transfers and compatibility with PyTorch convolutional layers.
+
+Developed a reusable DataLoader factory to support future CNN experiments.
+
+This session connected the dataset preparation workflow to the computational requirements of neural network training.
+
+**Current milestone:** Notebook 03 — Exercises 3A through 3H completed.
+
+**Next milestone:** Exercise 3I — Final Dataset Review and Documentation.
