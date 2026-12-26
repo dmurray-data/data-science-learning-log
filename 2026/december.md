@@ -5330,3 +5330,445 @@ This session connected the dataset preparation workflow to the computational req
 **Current milestone:** Notebook 03 — Exercises 3A through 3H completed.
 
 **Next milestone:** Exercise 3I — Final Dataset Review and Documentation.
+
+# Learning Log — December 26, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `03_eurosat_dataset_exploration.ipynb`  
+**Phase:** 2 — Dataset Exploration and Preparation  
+**Hardware:** NVIDIA DGX Spark  
+**Frameworks:** Python, PyTorch, torchvision, NumPy, pandas, scikit-learn  
+**Status:** Exercise 3I Completed — Notebook 03 Complete (9 of 9 Exercises)
+
+---
+
+## 1. Today's Objectives
+
+Continued working on Project 02 of my data science and machine-learning portfolio development plan.
+
+Completed **Exercise 3I — Final Dataset Audit, Reproducibility, and CNN Readiness**, the final exercise of Notebook 03.
+
+The primary objective was to consolidate and verify the dataset preparation workflow developed throughout Exercises 3A–3H.
+
+This involved auditing the EuroSAT dataset, verifying the training/validation/test partitions, reviewing training-derived normalization parameters, validating PyTorch DataLoaders, testing compatibility with GPU-based convolutional operations, and preserving important reproducibility artifacts.
+
+The completion of this exercise marks the end of the dataset exploration and preparation stage and establishes the foundation for CNN development.
+
+## 2. Final EuroSAT Dataset Integrity Audit
+
+Reviewed the structure and characteristics of the EuroSAT RGB dataset.
+
+The dataset contains:
+
+| Property | Value |
+|---|---|
+| Dataset | EuroSAT RGB |
+| Source | Sentinel-2 satellite imagery |
+| Total images | 27,000 |
+| Classes | 10 |
+| Image resolution | 64 × 64 |
+| Channels | 3 (RGB) |
+| Task | Multiclass land-use classification |
+
+Used programmatic assertions to verify dataset size, class counts, label structure, and image properties.
+
+Inspected representative examples from each class to confirm that images were compatible with the expected RGB representation.
+
+This reinforced the importance of validating data structure before beginning computationally expensive training experiments.
+
+**Key takeaway:** Data integrity checks make machine-learning workflows more reliable and help detect incorrect assumptions before they affect model training.
+
+## 3. Verifying Dataset Partitions
+
+Revisited the stratified training, validation, and test partitions created in Exercise 3G.
+
+| Partition | Percentage | Images |
+|---|---:|---:|
+| Training | 70% | 18,900 |
+| Validation | 15% | 4,050 |
+| Test | 15% | 4,050 |
+| **Total** | **100%** | **27,000** |
+
+Verified that the partitions satisfied three important requirements.
+
+**Uniqueness:** Each partition contains unique dataset indices.
+
+**Disjointness:** No dataset index is shared between training, validation, and testing.
+
+**Completeness:** The union of all three partitions covers the original dataset.
+
+Used Python sets and assertions to verify these properties.
+
+The partitioning workflow maintains a clear separation between data used for model training, validation-based development, and final evaluation.
+
+### Mathematical Interpretation
+
+The disjointness requirements are:
+
+\[
+Train \cap Validation = \varnothing
+\]
+
+\[
+Train \cap Test = \varnothing
+\]
+
+\[
+Validation \cap Test = \varnothing
+\]
+
+The completeness requirement is:
+
+\[
+Train \cup Validation \cup Test = Dataset
+\]
+
+These conditions form an important foundation for preventing direct sample leakage.
+
+## 4. Auditing Stratified Class Distributions
+
+Compared land-use class proportions across the original dataset and the three partitions.
+
+Used NumPy and pandas to calculate class percentages and measure deviations from the original distribution.
+
+The analysis confirmed the purpose of stratification: maintaining approximately consistent class representation across training, validation, and testing.
+
+This is especially important because EuroSAT is not perfectly balanced.
+
+Some categories contain 3,000 images, while others contain 2,500 or 2,000.
+
+Consistent class proportions help establish fairer conditions for evaluating classification performance.
+
+**Key takeaway:** Stratification reduces unnecessary differences in class composition but does not guarantee geographic independence or eliminate every source of dataset bias.
+
+## 5. Verifying Training-Derived RGB Normalization
+
+Revisited the normalization parameters calculated during Exercise 3G.
+
+The preprocessing workflow standardizes each channel using:
+
+\[
+z_c=\frac{x_c-\mu_c}{\sigma_c}
+\]
+
+Where \(\mu_c\) and \(\sigma_c\) are the mean and standard deviation calculated from training images.
+
+Performed numerical checks to ensure that:
+
+- Three RGB means and standard deviations were present.
+- All values were finite.
+- Standard deviations were positive.
+- Channel means were within the expected range for scaled RGB values.
+
+Also revisited the procedure for independently calculating training-set RGB statistics.
+
+The training partition contains 18,900 images, each containing 4,096 pixel positions.
+
+This represents:
+
+\[
+18,900 \times 4,096
+=
+\boxed{77,414,400}
+\]
+
+pixel positions per channel.
+
+The independent statistical verification provides an opportunity to confirm that saved normalization parameters match the training partition.
+
+### Importance of Training-Only Normalization
+
+This exercise reinforced why validation and test images must not influence fitted normalization parameters.
+
+Using held-out data to calculate normalization statistics would introduce information from the evaluation partitions into the preprocessing procedure.
+
+The correct workflow is to calculate normalization statistics from training images and apply those same values consistently to all three partitions.
+
+## 6. Validating PyTorch DataLoaders
+
+Reviewed the DataLoaders developed during Exercise 3H.
+
+Verified that training, validation, and test DataLoaders produced batches containing appropriately shaped image and label tensors.
+
+The standard PyTorch image-batch representation is:
+
+\[
+\boxed{(N,C,H,W)}
+\]
+
+For a batch size of 32, this becomes:
+
+\[
+(32,3,64,64)
+\]
+
+The corresponding labels are represented as a one-dimensional tensor containing class indices.
+
+The batch audit examined:
+
+- Tensor dimensions.
+- Image and label batch sizes.
+- Data types.
+- Finite pixel values.
+- Valid class indices.
+- Compatibility with the expected CNN input structure.
+
+Also reviewed the deterministic behavior of validation and test preprocessing.
+
+### Key Takeaway
+
+A validated DataLoader pipeline provides confidence that the neural network will receive appropriately structured input data during training and evaluation.
+
+## 7. GPU Convolution Smoke Test
+
+Connected the completed data pipeline to the convolutional concepts introduced in Notebook 02.
+
+Retrieved a batch from the training DataLoader, transferred it to the selected PyTorch device, and passed it through a simple convolutional layer.
+
+The convolutional layer was configured with:
+
+- Three input channels.
+- Sixteen output channels.
+- A 3 × 3 kernel.
+- Padding of one pixel.
+
+For a batch size of 32, the expected transformation was:
+
+\[
+(32,3,64,64)
+\longrightarrow
+(32,16,64,64)
+\]
+
+This demonstrated how an RGB image batch can be transformed into multiple feature maps while retaining its spatial dimensions.
+
+The smoke test connected dataset loading, preprocessing, batching, device management, and convolution into a single computational workflow.
+
+**Key takeaway:** The data preparation pipeline is compatible with the tensor format expected by PyTorch convolutional layers.
+
+## 8. Preserving Reproducibility Artifacts
+
+An important part of today's work involved ensuring that the dataset configuration files were properly saved.
+
+Initially encountered an issue in which the files created during Exercise 3G were missing.
+
+Investigated the output-saving logic and identified that the `SAVE_OUTPUTS` configuration could prevent essential files from being written.
+
+Modified the saving procedure so that important reproducibility artifacts are saved explicitly rather than depending on an optional exploratory-output flag.
+
+The primary files are:
+
+```text
+results/
+└── metrics/
+    ├── eurosat_split_manifest.csv
+    ├── eurosat_normalization.json
+    └── eurosat_final_dataset_config.json
+```
+
+### Split Manifest
+
+`eurosat_split_manifest.csv` records the assignment of dataset examples to training, validation, and test partitions.
+
+### Normalization Configuration
+
+`eurosat_normalization.json` preserves the training-derived RGB normalization parameters and related information.
+
+### Final Dataset Configuration
+
+`eurosat_final_dataset_config.json` records the overall dataset preparation configuration, including dataset properties, partition sizes, normalization parameters, DataLoader settings, and software information.
+
+These files support reproducibility and reduce the need to reconstruct experimental configurations manually.
+
+### Additional Programming Lesson
+
+Encountered a Python `NameError` when the notebook attempted to evaluate an undefined `SAVE_OUTPUTS` variable.
+
+Resolved the issue by separating essential configuration-file saving from optional exploratory-output saving.
+
+This reinforced the importance of understanding variable scope, notebook execution state, and dependencies between Jupyter cells.
+
+**Key takeaway:** Essential reproducibility artifacts should be deliberately preserved and verified rather than relying on temporary notebook state.
+
+## 9. Documenting Methodological Limitations
+
+Reviewed the limitations of the dataset and initial evaluation methodology.
+
+### RGB-Only Imagery
+
+The project currently uses RGB satellite imagery rather than all available Sentinel-2 spectral bands.
+
+Additional spectral information may provide useful features for distinguishing land-cover categories.
+
+### Spatial Resolution
+
+The 64 × 64 image patches may limit the spatial detail available for recognizing small structures.
+
+### Geographic Generalization
+
+The random stratified split prevents the same indexed image from appearing in multiple partitions but does not guarantee that the partitions are geographically independent.
+
+Images originating from nearby regions may share environmental or spatial characteristics.
+
+Consequently, classification performance on a random split should not automatically be interpreted as performance on geographically unfamiliar imagery.
+
+### Augmentation Assumptions
+
+Geometric transformations and color adjustments are reasonable initial augmentation candidates, but their effectiveness must be evaluated experimentally.
+
+### Class Imbalance
+
+Although EuroSAT's class imbalance is relatively modest, overall accuracy may not fully describe performance across all ten categories.
+
+Future evaluations should include per-class precision, recall, F1 scores, and confusion matrices.
+
+## 10. Final Notebook Documentation
+
+Prepared the final dataset summary describing the entire Notebook 03 workflow.
+
+The completed notebook now covers:
+
+- Dataset preparation and loading.
+- Class distribution analysis.
+- Visual exploration.
+- Pixel-intensity statistics.
+- Channel-wise normalization.
+- Image augmentation.
+- Stratified dataset splitting.
+- Training-derived preprocessing.
+- PyTorch DataLoaders.
+- GPU tensor preparation.
+- Reproducibility configuration.
+- Final dataset validation.
+
+The documentation establishes a clear transition from exploratory analysis to CNN development.
+
+## 11. Skills Practiced
+
+**Python and Software Development**
+- Writing reusable validation functions.
+- Creating automated assertions.
+- Debugging undefined variables.
+- Managing Jupyter notebook state.
+- Working with file paths.
+- Serializing configuration files with JSON.
+- Exporting dataset manifests with pandas.
+
+**Statistical Analysis**
+- Verifying class proportions.
+- Calculating distribution differences.
+- Reviewing means and standard deviations.
+- Validating normalization parameters.
+- Comparing independent statistical calculations.
+
+**PyTorch**
+- Validating custom Dataset objects.
+- Inspecting DataLoader outputs.
+- Working with four-dimensional image tensors.
+- Transferring tensors to CUDA.
+- Testing convolutional layers.
+- Verifying deterministic preprocessing.
+
+**Machine-Learning Methodology**
+- Dataset integrity auditing.
+- Reproducible partitioning.
+- Data leakage prevention.
+- Training-only preprocessing.
+- Experiment configuration management.
+- Identifying evaluation limitations.
+- Preparing technical documentation.
+
+## 12. Connection to Previous Work
+
+### Project 01 — Deep Learning for Tabular Data
+
+Reinforced the importance of maintaining separate training, validation, and test datasets.
+
+The principles of preprocessing, preventing data leakage, and evaluating generalization apply across machine-learning domains.
+
+### Project 02 — Notebook 01
+
+Notebook 01 established the fundamentals of image representations and tensor operations.
+
+### Project 02 — Notebook 02
+
+Notebook 02 developed an understanding of convolutional operations, feature maps, multichannel processing, and GPU computation.
+
+### Project 02 — Notebook 03
+
+Notebook 03 brought these concepts into a complete satellite image preparation workflow.
+
+The work now provides the foundation for training convolutional neural networks using real-world imagery.
+
+## 13. Key Takeaways
+
+Reliable machine-learning development requires more than selecting a model architecture.
+
+Data integrity, reproducibility, correct preprocessing, and evaluation methodology are essential components of a trustworthy experiment.
+
+Automated verification can detect configuration problems before they affect model training.
+
+Training-derived normalization parameters help prevent evaluation data leakage.
+
+Stratified splitting preserves class proportions but does not guarantee geographic independence.
+
+DataLoaders connect preprocessing pipelines to efficient batched model computation.
+
+Reproducibility artifacts should be saved and verified independently of optional exploratory figures.
+
+Maintaining clean configuration files and reusable code will simplify comparisons between CNN architectures.
+
+## 14. Project Milestone — Notebook 03 Completed
+
+Completed all nine exercises of Notebook 03:
+
+| Exercise | Topic | Status |
+|---|---|---|
+| 3A | Dataset and Environment Preparation | Complete |
+| 3B | Downloading and Loading EuroSAT | Complete |
+| 3C | Class Distribution Analysis | Complete |
+| 3D | Satellite Image Visualization | Complete |
+| 3E | Pixel and Channel Statistics | Complete |
+| 3F | Normalization and Preprocessing | Complete |
+| 3G | Train/Validation/Test Splitting | Complete |
+| 3H | PyTorch DataLoaders | Complete |
+| 3I | Final Dataset Audit and Documentation | Complete |
+
+**Notebook 03 completion: 100%.**
+
+The project has progressed from analyzing satellite images to preparing an end-to-end image data pipeline suitable for CNN training.
+
+## 15. Next Steps — Notebook 04
+
+The next phase will focus on constructing and training a custom convolutional neural network.
+
+Planned topics include:
+
+1. Reviewing CNN architecture components.
+2. Designing convolutional feature extraction blocks.
+3. Understanding pooling and spatial dimension reduction.
+4. Constructing a classification head.
+5. Implementing the complete CNN in PyTorch.
+6. Inspecting layer dimensions and trainable parameters.
+7. Selecting loss functions and optimizers.
+8. Developing a training and validation loop.
+9. Training the CNN on the NVIDIA DGX Spark.
+10. Evaluating initial classification performance.
+
+The first objective will be to establish a working custom CNN baseline before progressing to more advanced architectures or transfer learning.
+
+## Session Summary
+
+Completed Exercise 3I and finished Notebook 03 of Project 02.
+
+Performed a final review of EuroSAT dataset integrity, class distributions, dataset partitions, training-derived normalization, preprocessing pipelines, DataLoaders, and GPU compatibility.
+
+Resolved file-saving and notebook configuration issues to preserve the reproducibility artifacts required for future experiments.
+
+Documented methodological limitations and prepared the final dataset summary.
+
+This session marks the completion of the dataset exploration and preparation phase and establishes the foundation for developing a full convolutional neural network on the NVIDIA DGX Spark.
+
+**Current milestone:** Notebook 03 completed — 9 of 9 exercises.
+
+**Next milestone:** Notebook 04 — Building and Training the First Custom CNN.
