@@ -5772,3 +5772,478 @@ This session marks the completion of the dataset exploration and preparation pha
 **Current milestone:** Notebook 03 completed — 9 of 9 exercises.
 
 **Next milestone:** Notebook 04 — Building and Training the First Custom CNN.
+
+# Learning Log — December 27, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `04_first_cnn_architecture.ipynb`  
+**Phase:** 3 — CNN Development and Training  
+**Hardware:** NVIDIA DGX Spark  
+**Frameworks:** Python, PyTorch, torchvision, NumPy  
+**Status:** Exercises 4A and 4B Completed — Notebook 04 In Progress
+
+---
+
+## 1. Today's Objectives
+
+Began Notebook 04 of Project 02, transitioning from dataset exploration and preparation into convolutional neural network development.
+
+Completed two exercises:
+
+- **Exercise 4A — CNN Architecture Overview**
+- **Exercise 4B — Implementing the First CNN**
+
+The primary objectives were to understand how individual convolutional operations are combined into a complete neural network, implement a custom CNN using PyTorch, investigate how tensor dimensions change through the network, and verify compatibility with the NVIDIA DGX Spark's GPU.
+
+This work builds directly on the convolutional mathematics studied in Notebook 02 and the reproducible EuroSAT data pipeline developed in Notebook 03.
+
+The focus was on constructing and understanding the model architecture rather than training it.
+
+---
+
+## 2. Exercise 4A — CNN Architecture Overview
+
+### Reviewing the Complete CNN Pipeline
+
+Investigated how convolutional layers, activation functions, pooling operations, and classification layers are organized into a complete neural network.
+
+The proposed architecture processes 64 × 64 RGB satellite images and produces ten output scores corresponding to the EuroSAT land-use categories.
+
+The network consists of three convolutional feature extraction blocks followed by a classification head.
+
+Each convolutional block combines:
+
+1. A two-dimensional convolution.
+2. A ReLU activation.
+3. A max-pooling operation.
+
+The convolutional layers progressively increase the number of learned feature channels while the pooling operations reduce spatial resolution.
+
+### Understanding Feature Extraction
+
+Reviewed how successive convolutional layers can learn increasingly complex representations.
+
+Early layers can respond to relatively simple local patterns, including edges, color transitions, and textures.
+
+Deeper layers combine information from earlier feature maps, potentially learning more complex relationships involving vegetation patterns, agricultural fields, roads, buildings, and other spatial structures.
+
+This reinforced the idea that convolutional networks learn hierarchical feature representations rather than relying exclusively on predefined image statistics.
+
+### Tensor Dimension Analysis
+
+Traced the expected dimensions of an image batch as it passes through the network.
+
+Using a batch size of 32:
+
+| Stage | Tensor Shape |
+|---|---|
+| Input images | (32, 3, 64, 64) |
+| Convolutional Block 1 | (32, 32, 32, 32) |
+| Convolutional Block 2 | (32, 64, 16, 16) |
+| Convolutional Block 3 | (32, 128, 8, 8) |
+| Global Average Pooling | (32, 128, 1, 1) |
+| Flattened features | (32, 128) |
+| Classification output | (32, 10) |
+
+The architecture demonstrates two important relationships.
+
+**Spatial dimensions decrease:** Pooling reduces image height and width from 64 × 64 to 8 × 8 across the three blocks.
+
+**Feature channels increase:** The number of channels grows from 3 input channels to 32, 64, and finally 128 learned feature maps.
+
+This allows the network to represent increasingly rich feature combinations while controlling the spatial size of intermediate activations.
+
+### Applying the Convolution Output Formula
+
+Reviewed how convolutional output dimensions depend on input size, kernel size, padding, stride, and dilation.
+
+For a convolutional operation with dilation \(D\):
+
+\[
+H_{out}=
+\left\lfloor
+\frac{H_{in}+2P-D(K-1)-1}{S}+1
+\right\rfloor
+\]
+
+Where:
+
+- \(H_{in}\): Input height.
+- \(P\): Padding.
+- \(D\): Dilation.
+- \(K\): Kernel size.
+- \(S\): Stride.
+
+Using a 3 × 3 kernel, stride 1, dilation 1, and padding 1 preserves the input's spatial dimensions.
+
+A subsequent 2 × 2 max-pooling operation with stride 2 reduces the height and width by half.
+
+This connected the architecture to the convolutional mathematics developed in Notebook 02.
+
+---
+
+## 3. Exercise 4B — Implementing the First CNN
+
+### Building a Custom PyTorch Model
+
+Implemented the initial CNN using PyTorch's `torch.nn.Module` framework.
+
+The architecture includes:
+
+- Three convolutional layers.
+- ReLU activation functions.
+- Max-pooling operations.
+- Global average pooling.
+- A linear classification layer.
+
+The model accepts three-channel RGB images and returns ten classification scores.
+
+### Understanding `nn.Module`
+
+Investigated the structure of a custom PyTorch neural network.
+
+The `__init__()` method defines the model's layers and trainable components.
+
+The `forward()` method describes how input tensors move through those layers.
+
+This separation allows PyTorch to register model parameters and construct the computational graph required for automatic differentiation.
+
+The exercise reinforced object-oriented Python programming in the context of deep learning.
+
+### Convolutional Block Design
+
+The first convolutional layer maps three RGB channels into 32 feature channels.
+
+The second maps 32 channels into 64.
+
+The third maps 64 channels into 128.
+
+Each block includes a nonlinear ReLU activation and spatial downsampling through max pooling.
+
+ReLU applies:
+
+\[
+f(x)=\max(0,x)
+\]
+
+This introduces nonlinearity, allowing the network to represent relationships that could not be learned through a sequence of linear operations alone.
+
+Max pooling reduces spatial dimensions by retaining the largest activation within each pooling region.
+
+### Global Average Pooling
+
+Investigated the role of global average pooling in reducing feature maps to a compact representation.
+
+Following the third convolutional block, the network contains 128 feature maps with spatial dimensions of 8 × 8.
+
+Global average pooling reduces each feature map to one value by averaging across its spatial positions.
+
+The resulting representation contains 128 features per image.
+
+This avoids constructing a large fully connected layer using all 8 × 8 spatial positions.
+
+Global average pooling reduces the number of parameters required by the classification head and helps make the architecture compact.
+
+### Classification Head
+
+The final linear layer maps 128 features into ten class scores:
+
+\[
+\mathbb{R}^{128}\rightarrow\mathbb{R}^{10}
+\]
+
+These outputs are called **logits**.
+
+Logits are raw model scores rather than normalized probabilities.
+
+They can be converted into probabilities using softmax, although PyTorch's `CrossEntropyLoss` accepts raw logits directly.
+
+The network will not produce meaningful land-use predictions until its parameters have been trained.
+
+---
+
+## 4. Investigating Trainable Parameters
+
+Reviewed how the number of trainable parameters depends on the dimensions of convolutional kernels and classification layers.
+
+For a convolutional layer with a bias term:
+
+\[
+\text{Parameters}
+=
+C_{out}(C_{in}K_hK_w+1)
+\]
+
+Where:
+
+- \(C_{in}\): Input channels.
+- \(C_{out}\): Output channels.
+- \(K_h,K_w\): Kernel dimensions.
+
+For the planned architecture:
+
+| Layer | Parameters |
+|---|---:|
+| Conv2d: 3 → 32 | 896 |
+| Conv2d: 32 → 64 | 18,496 |
+| Conv2d: 64 → 128 | 73,856 |
+| Linear: 128 → 10 | 1,290 |
+| **Total** | **94,538** |
+
+The model therefore contains:
+
+\[
+\boxed{94,538\text{ trainable parameters}}
+\]
+
+This is a relatively small CNN, intentionally designed to make its architecture understandable and provide an initial experimental baseline.
+
+The parameter analysis also demonstrated that deeper convolutional layers can account for a substantial portion of a network's trainable weights.
+
+The architecture's modest size makes it suitable for early experiments before investigating more advanced models.
+
+---
+
+## 5. Verifying the Forward Pass
+
+Tested the CNN's ability to process image batches.
+
+The forward pass takes an input tensor and applies the model's layers in sequence.
+
+For a batch of 32 RGB satellite images:
+
+\[
+X\in\mathbb{R}^{32\times3\times64\times64}
+\]
+
+The expected output is:
+
+\[
+\boxed{Y\in\mathbb{R}^{32\times10}}
+\]
+
+Each row contains ten scores corresponding to the possible EuroSAT classes.
+
+This verified the relationship between the model's input dimensions, intermediate representations, and classification outputs.
+
+The exercise also reinforced the importance of testing tensor shapes before implementing the training loop.
+
+Shape mismatches are common errors when developing neural networks, particularly when transitioning between convolutional and fully connected layers.
+
+---
+
+## 6. GPU Compatibility and Model Execution
+
+Continued applying PyTorch CUDA concepts on the NVIDIA DGX Spark.
+
+The exercise involved preparing the model and input tensors for computation on the selected device.
+
+Reviewed how model parameters and input tensors must reside on compatible devices.
+
+A typical workflow uses:
+
+```python
+device = torch.device(
+    "cuda" if torch.cuda.is_available() else "cpu"
+)
+
+model = model.to(device)
+images = images.to(device)
+```
+
+The CNN architecture was designed to process the normalized satellite image batches produced by Notebook 03.
+
+This connected the data preparation pipeline to the model implementation.
+
+The GPU forward-pass experiment serves as an initial computational verification rather than a measurement of predictive performance.
+
+---
+
+## 7. Connection to Linear Algebra
+
+The concepts explored today reinforced the relationship between neural networks and linear algebra.
+
+Convolutional layers perform structured linear operations involving learned weights and input activations.
+
+Feature maps can be represented as multidimensional tensors.
+
+Linear classification layers perform matrix multiplication and bias addition.
+
+For a batch of feature vectors:
+
+\[
+X\in\mathbb{R}^{N\times128}
+\]
+
+The classification layer computes:
+
+\[
+Y=XW^T+b
+\]
+
+Where:
+
+\[
+W\in\mathbb{R}^{10\times128}
+\]
+
+and:
+
+\[
+Y\in\mathbb{R}^{N\times10}
+\]
+
+This provided a practical application of matrix dimensions and linear transformations.
+
+It also reinforced how mathematical concepts from linear algebra form the foundation of modern neural network architectures.
+
+---
+
+## 8. Skills Practiced
+
+**Deep-Learning Architecture**
+- Designing convolutional neural networks.
+- Organizing sequential feature extraction blocks.
+- Understanding hierarchical representations.
+- Applying nonlinear activation functions.
+- Using max pooling.
+- Using global average pooling.
+- Designing multiclass classification heads.
+
+**PyTorch Programming**
+- Implementing `nn.Module`.
+- Defining model layers using `__init__()`.
+- Implementing the `forward()` method.
+- Working with `nn.Conv2d`.
+- Using ReLU and pooling operations.
+- Creating linear output layers.
+- Inspecting model parameters.
+- Running forward passes.
+
+**Mathematics**
+- Calculating convolutional output dimensions.
+- Tracking tensor shapes.
+- Calculating trainable parameters.
+- Understanding matrix dimensions.
+- Relating neural networks to linear transformations.
+- Understanding logits and classification outputs.
+
+**GPU Computing**
+- Selecting CUDA devices.
+- Moving models and tensors to the GPU.
+- Verifying device compatibility.
+- Testing inference operations.
+
+**Software Engineering**
+- Building reusable model components.
+- Organizing code into a custom model class.
+- Verifying model architecture assumptions.
+- Testing intermediate tensor dimensions.
+- Developing a reproducible model implementation.
+
+---
+
+## 9. Key Takeaways
+
+A convolutional neural network combines multiple feature extraction operations into a trainable model.
+
+Convolutional layers learn spatial filters that respond to patterns in image data.
+
+Successive layers can combine simple features into increasingly complex representations.
+
+Increasing the number of channels allows the network to learn additional feature representations.
+
+Pooling reduces spatial dimensions and computational requirements.
+
+Nonlinear activation functions allow the network to represent complex relationships.
+
+Global average pooling creates a compact representation of the learned feature maps.
+
+The classification head converts the learned features into class logits.
+
+Understanding tensor dimensions is essential when designing and debugging neural networks.
+
+Parameter counts help characterize model complexity and guide architectural decisions.
+
+A successful forward pass verifies that a model can process input tensors, but does not establish predictive accuracy.
+
+---
+
+## 10. Connection to Previous Work
+
+### Notebook 01 — Computer Vision Fundamentals
+
+Introduced image representation, RGB channels, NumPy arrays, and PyTorch tensors.
+
+### Notebook 02 — Convolutions and Feature Maps
+
+Developed the mathematical and computational foundations of convolution, including multichannel operations, feature extraction, activation functions, and GPU execution.
+
+### Notebook 03 — EuroSAT Dataset Exploration
+
+Established a reproducible training, validation, and test pipeline with image normalization, augmentation, and PyTorch DataLoaders.
+
+### Notebook 04 — CNN Architecture
+
+Today's exercises brought these concepts together into a complete neural network architecture capable of accepting prepared satellite image batches and producing classification outputs.
+
+The work marks the beginning of the model-development stage of Project 02.
+
+---
+
+## 11. Relevance to Future Model Development
+
+The initial CNN architecture will serve as a foundation for future training and evaluation experiments.
+
+Once trained, it will provide a baseline against which additional models can be compared.
+
+Potential future improvements include:
+
+- Deeper convolutional architectures.
+- Batch normalization.
+- Dropout.
+- Alternative pooling strategies.
+- Learning-rate scheduling.
+- Weight decay and other regularization techniques.
+- Transfer learning.
+- Pretrained ResNet and EfficientNet architectures.
+
+However, the immediate priority is to understand and successfully train the initial custom CNN before introducing additional complexity.
+
+---
+
+## 12. Next Steps
+
+Continue Notebook 04 with the remaining architecture and training exercises.
+
+The immediate focus will be:
+
+1. Investigating feature maps and pooling behavior.
+2. Reviewing the classification head and logits.
+3. Verifying the complete architecture and parameter counts.
+4. Selecting a loss function and optimizer.
+5. Implementing the training and validation loops.
+6. Training the CNN using the DGX Spark GPU.
+7. Evaluating classification performance.
+
+The goal is to establish a working, evaluated custom CNN before comparing more advanced architectures.
+
+---
+
+## Session Summary
+
+Completed Exercises 4A and 4B of Notebook 04, beginning the CNN development phase of Project 02.
+
+Reviewed the structure of convolutional neural networks and implemented an initial custom architecture using PyTorch.
+
+Investigated convolutional feature extraction, nonlinear activation functions, pooling, global average pooling, parameter counts, and classification outputs.
+
+Traced tensor dimensions through the network and explored GPU-compatible forward execution.
+
+Reinforced the relationship between convolutional neural networks, tensor operations, and linear algebra.
+
+This session marks the transition from dataset preparation to constructing the trainable model itself.
+
+**Current milestone:** Notebook 04 — Exercises 4A and 4B complete.
+
+**Next milestone:** Exercise 4C — Feature Maps, Pooling, and Model Capacity.
