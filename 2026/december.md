@@ -7382,3 +7382,557 @@ Strengthened understanding of the mathematical relationship between CNN feature 
 **Current milestone:** Notebook 04 — Exercises 4A through 4D completed.
 
 **Next milestone:** Exercise 4E — Complete Model Design.
+
+# Learning Log — December 31, 2026
+
+**Project:** 02 — Deep Learning for Satellite Image Classification  
+**Notebook:** `04_first_cnn_architecture.ipynb`  
+**Phase:** 3 — CNN Development and Training  
+**Hardware:** NVIDIA DGX Spark  
+**Frameworks:** Python, PyTorch, torchvision, pandas, NumPy  
+**Status:** Exercise 4E Completed — 5 of 10 Notebook Exercises Complete
+
+---
+
+## 1. Today's Objectives
+
+Continued working on Project 02 of my data science and machine-learning portfolio development plan.
+
+Completed **Exercise 4E — Complete CNN Model Design and Baseline Configuration**, focusing on reviewing, formalizing, and documenting the custom convolutional neural network developed throughout Notebook 04.
+
+Previous exercises established the network architecture, examined its intermediate feature maps, investigated pooling and receptive fields, and explored how the classification head converts learned representations into logits.
+
+The primary objective of Exercise 4E was to consolidate those concepts into a clearly defined, reproducible baseline architecture suitable for future training and evaluation.
+
+Rather than introducing additional architectural complexity, this exercise emphasized model organization, controlled initialization, interface validation, and experimental reproducibility.
+
+## 2. Reviewing the Complete CNN Architecture
+
+Reviewed the structure of the custom EuroSAT convolutional neural network.
+
+The architecture contains three convolutional feature extraction blocks followed by global average pooling and a linear classification head.
+
+Each convolutional block consists of:
+
+- A 3 × 3 convolutional layer.
+- A ReLU activation.
+- A 2 × 2 max-pooling operation.
+
+The network progressively increases the number of feature channels while reducing spatial resolution.
+
+### Architecture Summary
+
+| Stage | Operation | Output Shape (Batch Size 32) |
+|---|---|---|
+| Input | Normalized RGB images | (32, 3, 64, 64) |
+| Block 1 | Conv 3→32, ReLU, MaxPool | (32, 32, 32, 32) |
+| Block 2 | Conv 32→64, ReLU, MaxPool | (32, 64, 16, 16) |
+| Block 3 | Conv 64→128, ReLU, MaxPool | (32, 128, 8, 8) |
+| Global Pool | Adaptive Average Pooling | (32, 128, 1, 1) |
+| Flatten | Feature vector | (32, 128) |
+| Classifier | Linear 128→10 | (32, 10) |
+
+The channel progression is:
+
+\[
+\boxed{3\rightarrow32\rightarrow64\rightarrow128}
+\]
+
+The spatial progression is:
+
+\[
+\boxed{64\rightarrow32\rightarrow16\rightarrow8}
+\]
+
+The architecture contains 94,538 trainable parameters.
+
+This remains a deliberately compact model intended to establish an understandable experimental baseline before investigating more advanced CNN architectures.
+
+## 3. Understanding Architectural Design Decisions
+
+Reviewed the rationale behind the individual components of the network.
+
+### Three Convolutional Blocks
+
+The three-block structure provides multiple stages of hierarchical feature extraction without creating an excessively deep model.
+
+Each convolution combines information from local spatial neighborhoods.
+
+Successive layers can incorporate information from larger regions of the original image.
+
+In Exercise 4C, the final convolutional block was calculated to have a theoretical receptive field of:
+
+\[
+\boxed{22\times22\text{ input pixels}}
+\]
+
+This provides broader spatial context than an individual convolutional kernel.
+
+### Increasing Channel Widths
+
+The network increases the number of feature channels as spatial resolution decreases.
+
+This allows deeper layers to produce more distinct feature representations.
+
+The number of channels and spatial dimensions represent different properties of the tensor.
+
+Increasing channel width does not restore spatial information lost through downsampling.
+
+### ReLU Activation
+
+ReLU introduces nonlinearity:
+
+\[
+\operatorname{ReLU}(x)=\max(0,x)
+\]
+
+Without nonlinear activation functions, a sequence of affine transformations would remain equivalent to a single affine mapping.
+
+### Max Pooling
+
+Each pooling operation reduces height and width by half.
+
+Pooling preserves strong local activations while reducing the number of spatial positions processed by subsequent layers.
+
+However, spatial downsampling also discards information that may be useful for identifying small roads, buildings, or field boundaries.
+
+### Global Average Pooling
+
+Global average pooling reduces the final 128 feature maps into a 128-dimensional feature vector.
+
+This substantially reduces the number of parameters required in the classification head.
+
+Without global average pooling, a direct linear mapping from the flattened 8,192 features to ten classes would require:
+
+\[
+8192\times10+10=81,930
+\]
+
+parameters.
+
+With global average pooling:
+
+\[
+128\times10+10=\boxed{1290}
+\]
+
+parameters.
+
+This represents approximately a 98.4% reduction in classification-head parameters.
+
+The tradeoff is that global average pooling removes information about the precise spatial locations of the final feature activations.
+
+### Regularization Decisions
+
+The initial baseline does not include batch normalization or dropout.
+
+These techniques may be valuable in future experiments, but they will be evaluated after establishing the performance of the simpler architecture.
+
+**Key takeaway:** Architectural choices should be justified in terms of representational capacity, computational cost, and their potential effect on generalization.
+
+## 4. Formalizing the Model Input/Output Contract
+
+Developed a clear definition of the model's expected inputs and outputs.
+
+### Input Contract
+
+The CNN accepts normalized RGB image batches represented as:
+
+\[
+\boxed{X\in\mathbb{R}^{N\times3\times64\times64}}
+\]
+
+Where:
+
+- \(N\) is the batch size.
+- 3 represents the RGB color channels.
+- 64 × 64 represents image resolution.
+
+The input tensors use `torch.float32` and are normalized using the RGB means and standard deviations calculated from the training partition in Notebook 03.
+
+### Output Contract
+
+The CNN produces ten classification logits per image:
+
+\[
+\boxed{Z\in\mathbb{R}^{N\times10}}
+\]
+
+The `forward()` method returns raw logits rather than softmax probabilities.
+
+This allows the model to be used directly with PyTorch's `nn.CrossEntropyLoss()` during training.
+
+### Model Validation
+
+Developed a reusable input/output contract verification function.
+
+The function checks:
+
+- Correct tensor dimensionality.
+- Three RGB input channels.
+- Expected image resolution.
+- Floating-point input representation.
+- Finite input values.
+- Correct number of output logits.
+- Finite model outputs.
+
+These checks help detect incompatibilities before model training.
+
+**Key takeaway:** A consistent model interface makes it easier to reuse training and evaluation code across multiple architectures.
+
+## 5. Investigating Model Initialization
+
+Explored how random initialization affects the starting parameters of a neural network.
+
+Created multiple instances of the CNN using controlled random seeds.
+
+Compared models initialized using identical seeds and models initialized using different seeds.
+
+The experiments demonstrated how random-number generation influences initial parameter values.
+
+### Reproducible Initialization
+
+A fixed seed can be used to reproduce the initial weights under equivalent model construction conditions.
+
+For example:
+
+```python
+torch.manual_seed(42)
+
+model_a = EuroSATSimpleCNN(num_classes=10)
+
+torch.manual_seed(42)
+
+model_b = EuroSATSimpleCNN(num_classes=10)
+```
+
+These models are expected to receive identical initial parameter values when created in the same environment under equivalent conditions.
+
+A different seed generally produces different parameters.
+
+### Why Initialization Matters
+
+The initial model weights influence its untrained predictions and subsequent optimization trajectory.
+
+Different initializations can lead to differences in training convergence and final model performance.
+
+Controlled initialization is therefore useful when comparing optimizers, learning rates, and other training configurations.
+
+However, initialization is only one component of reproducibility.
+
+Other sources of randomness include:
+
+- DataLoader shuffling.
+- Image augmentation.
+- Random-number generators.
+- CUDA operations.
+- Software and hardware configurations.
+
+**Key takeaway:** Reproducible initialization is an important component of controlled experimentation, but it does not guarantee complete training determinism.
+
+## 6. Developing a Reusable Model Factory
+
+Implemented a `build_baseline_cnn()` function to standardize model construction.
+
+The factory accepts:
+
+- Number of output classes.
+- Initialization seed.
+- Target compute device.
+
+It creates a new `EuroSATSimpleCNN` instance, initializes its parameters reproducibly, and transfers it to the selected device.
+
+The implementation uses a temporary random-number generator scope to reduce interference with unrelated CPU random operations.
+
+### Benefits of the Model Factory
+
+**Consistency:** Every experiment can construct the same baseline architecture.
+
+**Reproducibility:** Initial weights can be controlled through the model seed.
+
+**Modularity:** Model construction is separated from data loading, training, and evaluation.
+
+**Maintainability:** Architectural changes can be managed centrally.
+
+**Experimental isolation:** Independent experiments can begin from fresh model instances instead of unintentionally continuing from previously updated parameters.
+
+This is especially important when evaluating different training strategies.
+
+For example, comparing two optimizers is more meaningful when the experiments use equivalent initial model weights, dataset partitions, and preprocessing configurations.
+
+## 7. Establishing the Baseline Model
+
+Formally designated the initial architecture as:
+
+`eurosat_simple_cnn_v1`
+
+### Baseline Configuration
+
+| Property | Value |
+|---|---|
+| Model name | eurosat_simple_cnn_v1 |
+| Architecture | EuroSATSimpleCNN |
+| Input channels | 3 |
+| Input resolution | 64 × 64 |
+| Convolutional blocks | 3 |
+| Output channels | 32, 64, 128 |
+| Kernel size | 3 × 3 |
+| Padding | 1 |
+| Activation | ReLU |
+| Spatial pooling | 2 × 2 MaxPool |
+| Global pooling | AdaptiveAvgPool2d((1, 1)) |
+| Classification head | Linear 128→10 |
+| Output | 10 raw logits |
+| Batch normalization | Not included |
+| Dropout | Not included |
+| Initialization seed | 42 |
+| Trainable parameters | 94,538 |
+| Training status | Untrained |
+
+The baseline was intentionally kept unchanged from the architecture developed in Exercises 4A and 4B.
+
+This provides a consistent reference for future experiments.
+
+### Baseline Philosophy
+
+The purpose of the first model is to establish a reliable, measurable starting point.
+
+A larger architecture is not automatically better.
+
+Additional complexity should be introduced only after obtaining baseline training and validation results.
+
+This approach helps distinguish genuine improvements from changes that merely increase model size or computational requirements.
+
+## 8. Reviewing Alternative Architectures
+
+Investigated possible modifications to the baseline network.
+
+### Increasing Depth
+
+Adding another convolutional block could increase the effective receptive field and allow additional stages of feature extraction.
+
+However, it would also increase computation and architectural complexity.
+
+### Increasing Width
+
+Increasing convolutional channel counts could provide additional representational capacity.
+
+In Exercise 4C, doubling the channel widths increased trainable parameters by approximately four times.
+
+This demonstrated how model width can substantially affect parameter count.
+
+### Batch Normalization
+
+Batch normalization may improve optimization behavior in some architectures.
+
+However, it introduces additional considerations regarding batch statistics and training versus evaluation behavior.
+
+### Dropout
+
+Dropout can be used as a regularization technique to reduce reliance on particular activations during training.
+
+Its usefulness would need to be evaluated experimentally.
+
+### Alternative Pooling
+
+Average pooling and other downsampling strategies may preserve different characteristics of feature representations.
+
+The choice of pooling method can influence which spatial information is retained or discarded.
+
+### Experimental Design Principle
+
+Changing multiple architectural components simultaneously can make results difficult to interpret.
+
+For example, if accuracy improves after adding a convolutional block, dropout, and batch normalization together, it becomes difficult to identify which modification contributed to the improvement.
+
+A more controlled experimental approach is to establish the baseline and evaluate changes systematically.
+
+## 9. Creating the Model Configuration Artifact
+
+Created a structured configuration dictionary documenting the baseline model architecture.
+
+The configuration includes:
+
+- Model name and architecture.
+- Input dimensions.
+- Convolutional channel widths.
+- Kernel sizes and padding.
+- Activation functions.
+- Pooling operations.
+- Classification head dimensions.
+- Regularization settings.
+- Initialization seed.
+- Trainable parameter count.
+- Training status.
+
+The configuration is intended to be preserved in:
+
+```text
+results/metrics/eurosat_simple_cnn_v1_config.json
+```
+
+This file provides a reproducible record of the baseline architecture.
+
+The configuration complements the dataset preparation artifacts saved in Notebook 03, including the split manifest and training-derived normalization statistics.
+
+Together, these files establish a documented foundation for future training experiments.
+
+## 10. Verifying Model Readiness
+
+Performed model-readiness checks covering the most important architectural requirements.
+
+The checks included:
+
+- Correct model class.
+- Three input channels.
+- Final convolutional output of 128 channels.
+- Classification head input dimension of 128.
+- Ten output classes.
+- Total trainable parameter count of 94,538.
+- Correct forward-pass output dimensions.
+- Finite output logits.
+- Reproducible model initialization.
+
+The verification procedure provided a final consistency check of the selected baseline design.
+
+This exercise focused on validating the overall model specification.
+
+More detailed parameter and tensor-shape verification will follow in Exercise 4F.
+
+## 11. Skills Practiced
+
+### CNN Architecture
+- Reviewing convolutional network design.
+- Evaluating architectural tradeoffs.
+- Understanding depth and channel width.
+- Analyzing pooling strategies.
+- Reviewing activation functions.
+- Understanding parameter efficiency.
+- Establishing a baseline architecture.
+
+### PyTorch
+- Working with custom `nn.Module` classes.
+- Inspecting model components.
+- Constructing reproducible model instances.
+- Managing random seeds.
+- Verifying trainable parameters.
+- Running model contract checks.
+- Managing model device placement.
+
+### Python Software Engineering
+- Writing reusable model factory functions.
+- Separating model construction from execution.
+- Creating configuration dictionaries.
+- Serializing architecture configurations.
+- Developing automated assertions.
+- Organizing experiment settings.
+
+### Machine-Learning Methodology
+- Reproducible initialization.
+- Experimental isolation.
+- Baseline development.
+- Controlled model comparisons.
+- Avoiding unnecessary architectural complexity.
+- Documenting model assumptions.
+- Preparing reproducible training experiments.
+
+## 12. Key Takeaways
+
+A neural network architecture should be treated as a reproducible experimental specification rather than simply a collection of layers.
+
+The initial EuroSAT CNN provides a manageable balance between model complexity and feature extraction capability.
+
+Increasing feature channels can increase representational capacity, but it also increases parameter counts and computational requirements.
+
+Global average pooling substantially reduces classification-head parameters at the cost of discarding precise spatial-position information.
+
+A well-defined input/output contract improves compatibility between data pipelines, models, and training procedures.
+
+Controlled random initialization is important for reproducible model comparisons.
+
+Reusable model factories reduce duplicated code and help ensure independent experiments begin with fresh parameters.
+
+Documenting architecture configurations provides a consistent reference for later experimentation.
+
+Establishing a reliable baseline should precede more advanced architectural modifications.
+
+## 13. Connection to Previous Work
+
+### Project 01 — Deep Learning for Tabular Data
+
+Project 01 introduced the importance of comparing model configurations, establishing baselines, managing optimization procedures, and evaluating generalization.
+
+Exercise 4E applied similar experimental principles to CNN architecture development.
+
+### Notebook 02 — Convolutions and Feature Maps
+
+Notebook 02 established the mathematical foundations of convolutional operations, tensor dimensions, and multichannel feature extraction.
+
+### Notebook 03 — EuroSAT Dataset Exploration
+
+Notebook 03 established the reproducible training, validation, and test partitions and preprocessing pipeline needed to supply normalized images to the CNN.
+
+### Notebook 04 — Exercises 4A–4D
+
+Exercises 4A–4D introduced the architecture, implemented the model, investigated intermediate feature maps, and examined the conversion from feature representations into classification logits.
+
+Exercise 4E consolidated that work into a reusable experimental baseline.
+
+## 14. Relevance to Future CNN Training
+
+The baseline architecture developed today will serve as the starting point for training experiments on the NVIDIA DGX Spark.
+
+The model factory provides a consistent way to create new CNN instances.
+
+The architecture configuration provides a reference for tracking experimental decisions.
+
+The input/output contract ensures compatibility with the existing EuroSAT DataLoaders.
+
+These components will support experiments involving:
+
+- Loss functions and optimizers.
+- Learning rates.
+- Training and validation loops.
+- Epoch-level performance tracking.
+- Early stopping.
+- Regularization.
+- Model checkpointing.
+- Architecture comparisons.
+- Transfer learning.
+
+The immediate priority remains establishing a working, evaluated baseline before introducing additional architectural complexity.
+
+## 15. Next Steps
+
+Continue Notebook 04 with **Exercise 4F — Parameter and Shape Verification**.
+
+The next exercise will focus on:
+
+1. Inspecting layer-by-layer tensor dimensions.
+2. Verifying convolutional parameter counts.
+3. Examining model weights and biases.
+4. Testing forward-pass consistency.
+5. Checking parameter registration.
+6. Investigating gradient flow.
+7. Confirming compatibility with EuroSAT image batches.
+8. Preparing the model for loss-function and optimizer experiments.
+
+After Exercise 4F, the project will proceed to Exercise 4G, where loss functions, optimizers, and initial training configurations will be established.
+
+## Session Summary
+
+Completed Exercise 4E of Notebook 04, formally establishing the custom EuroSAT CNN as a reproducible baseline architecture.
+
+Reviewed the model's three convolutional blocks, global average pooling, and classification head.
+
+Defined and verified the input/output contract, investigated reproducible initialization, and developed a reusable model factory.
+
+Examined potential architectural improvements while retaining the existing 94,538-parameter design as the initial baseline.
+
+Documented the architecture and prepared its configuration for future experiments.
+
+This session strengthened understanding of CNN architecture design, model organization, reproducibility, and controlled machine-learning experimentation.
+
+**Current milestone:** Notebook 04 — Exercises 4A through 4E completed.
+
+**Next milestone:** Exercise 4F — Parameter and Shape Verification.
